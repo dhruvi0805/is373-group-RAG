@@ -1,0 +1,64 @@
+"""The tables every slice shares. Change them in a PR the whole team reviews."""
+
+import sqlite3
+from pathlib import Path
+
+SCHEMA = """
+-- One row per permitted source (S01 to S05 in docs/plan.md).
+CREATE TABLE IF NOT EXISTS sources (
+    id TEXT PRIMARY KEY,          -- 'S01'
+    title TEXT NOT NULL,
+    url TEXT NOT NULL,            -- final URL after redirects
+    imported_at TEXT
+);
+
+-- One row per section of a source. Ann's importer fills this (#5).
+CREATE TABLE IF NOT EXISTS sections (
+    id INTEGER PRIMARY KEY,
+    source_id TEXT NOT NULL REFERENCES sources(id),
+    heading TEXT NOT NULL,
+    anchor_url TEXT NOT NULL,     -- link straight to this section
+    body TEXT NOT NULL,
+    text_hash TEXT NOT NULL,      -- sha256 of body; unchanged hash = skip on re-import
+    UNIQUE (source_id, heading)
+);
+
+-- One row per cheat-sheet or glossary entry. Dhruvi's drafter adds drafts (#6);
+-- the review queue moves them to approved or rejected (#7).
+CREATE TABLE IF NOT EXISTS entries (
+    id INTEGER PRIMARY KEY,
+    section_id INTEGER NOT NULL REFERENCES sections(id),
+    kind TEXT NOT NULL CHECK (kind IN ('command', 'term')),
+    title TEXT NOT NULL,          -- the command or the term
+    what TEXT NOT NULL,           -- what it does / plain-English meaning
+    why TEXT NOT NULL DEFAULT '', -- why you'd use it (commands)
+    related TEXT NOT NULL DEFAULT '', -- related terms, comma separated (terms)
+    status TEXT NOT NULL DEFAULT 'draft'
+        CHECK (status IN ('draft', 'approved', 'rejected')),
+    reviewed_by TEXT,
+    reviewed_at TEXT
+);
+"""
+
+
+def connect(path: Path) -> sqlite3.Connection:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(path)
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA foreign_keys = ON")
+    return connection
+
+
+def initialize(path: Path) -> None:
+    with connect(path) as connection:
+        connection.executescript(SCHEMA)
+
+
+def approved_entries(connection: sqlite3.Connection):
+    """Only approved entries are ever public (stories 3 and 4, E6)."""
+    return connection.execute("""
+        SELECT e.*, s.heading, s.anchor_url, s.source_id
+        FROM entries e JOIN sections s ON s.id = e.section_id
+        WHERE e.status = 'approved'
+        ORDER BY e.kind, e.title
+        """).fetchall()

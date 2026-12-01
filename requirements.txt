@@ -1,0 +1,6 @@
+# Runtime. Same versions as the Throughline app, so the server already knows them.
+fastapi==0.162.0
+starlette==1.10.0
+uvicorn==0.54.0
+Jinja2==3.1.6
+httpx==0.28.1

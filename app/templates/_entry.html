@@ -1,0 +1,8 @@
+{% macro entry_item(entry) %}
+<li>
+  <strong>{% if entry.kind == 'command' %}<code>{{ entry.title }}</code>{% else %}{{ entry.title }}{% endif %}</strong>: {{ entry.what }}
+  {% if entry.why %}<br>Why: {{ entry.why }}{% endif %}
+  {% if entry.related %}<br>Related: {{ entry.related }}{% endif %}
+  <br><small>Source: <a href="{{ entry.anchor_url }}">{{ entry.source_id }}, {{ entry.heading }}</a></small>
+</li>
+{% endmacro %}

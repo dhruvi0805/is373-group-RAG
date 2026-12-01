@@ -16,7 +16,7 @@ This repository is our one shared record for Plan, Build, Checked Release and Im
 | [#5](https://github.com/mcbridgeee/is373-group-course-reference/issues/5) | Import S01, skip unchanged re-imports | Ann | planned |
 | [#6](https://github.com/mcbridgeee/is373-group-course-reference/issues/6) | AI drafting | Dhruvi | planned |
 | [#7](https://github.com/mcbridgeee/is373-group-course-reference/issues/7) | Review queue | Bridget | checked locally and in CI |
-| [#8](https://github.com/mcbridgeee/is373-group-course-reference/issues/8) | Reference page and search | Bridget | planned |
+| [#8](https://github.com/mcbridgeee/is373-group-course-reference/issues/8) | Reference page and search | Bridget | checked locally and in CI |
 | [#9](https://github.com/mcbridgeee/is373-group-course-reference/issues/9) | Hosting on Bridget's server | Bridget | planned |
 
 ## Run it locally

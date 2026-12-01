@@ -5,3 +5,4 @@ uvicorn==0.54.0
 Jinja2==3.1.6
 httpx==0.28.1
 python-multipart==0.0.32
+chromadb==1.5.9

@@ -6,6 +6,13 @@
   <title>{% block title %}IS373 Course Reference{% endblock %}</title>
 </head>
 <body>
+  <header>
+    <a href="/">IS373 Course Reference</a>
+    {% if reviewer %}
+      · <a href="/review">Review queue</a>
+      <form method="post" action="/logout" style="display:inline"><button>Sign out {{ reviewer }}</button></form>
+    {% endif %}
+  </header>
   <main>{% block main %}{% endblock %}</main>
 </body>
 </html>

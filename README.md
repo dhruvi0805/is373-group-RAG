@@ -12,10 +12,10 @@ This repository is our one shared record for Plan, Build, Checked Release and Im
 
 | Issue | Slice | Owner | Status |
 | --- | --- | --- | --- |
-| [#4](https://github.com/mcbridgeee/is373-group-course-reference/issues/4) | App skeleton, tests, CI | Bridget | in progress |
+| [#4](https://github.com/mcbridgeee/is373-group-course-reference/issues/4) | App skeleton, tests, CI | Bridget | merged ([#10](https://github.com/mcbridgeee/is373-group-course-reference/pull/10)), checked in CI |
 | [#5](https://github.com/mcbridgeee/is373-group-course-reference/issues/5) | Import S01, skip unchanged re-imports | Ann | planned |
 | [#6](https://github.com/mcbridgeee/is373-group-course-reference/issues/6) | AI drafting | Dhruvi | planned |
-| [#7](https://github.com/mcbridgeee/is373-group-course-reference/issues/7) | Review queue | Bridget | planned |
+| [#7](https://github.com/mcbridgeee/is373-group-course-reference/issues/7) | Review queue | Bridget | checked locally and in CI |
 | [#8](https://github.com/mcbridgeee/is373-group-course-reference/issues/8) | Reference page and search | Bridget | planned |
 | [#9](https://github.com/mcbridgeee/is373-group-course-reference/issues/9) | Hosting on Bridget's server | Bridget | planned |
 
@@ -25,7 +25,8 @@ This repository is our one shared record for Plan, Build, Checked Release and Im
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 python -m pytest -q
-uvicorn app.main:create_app --factory --reload   # http://127.0.0.1:8000
+python -m app.manage add-reviewer YOURNAME           # asks for a password
+uvicorn app.main:create_app --factory --reload   # http://127.0.0.1:8000, reviewers sign in at /login
 ```
 
 **How we work:** one issue, one branch, one pull request. Never push to `main`; merge after CI passes and a teammate reviews. The shared tables are in `app/db.py`; change them only in a PR everyone sees.

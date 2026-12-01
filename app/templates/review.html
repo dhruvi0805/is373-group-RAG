@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Review queue{% endblock %}
+{% block main %}
+<h1>Review queue</h1>
+<p>{{ counts.get('draft', 0) }} waiting · {{ counts.get('approved', 0) }} approved · {{ counts.get('rejected', 0) }} rejected</p>
+{% if not drafts %}
+<p>No drafts are waiting for review.</p>
+{% endif %}
+{% for d in drafts %}
+<section aria-labelledby="draft-{{ d.id }}">
+  <h2 id="draft-{{ d.id }}">Draft {{ d.id }}: {{ d.title }}</h2>
+  <div>
+    <h3>Source: <a href="{{ d.anchor_url }}">{{ d.source_id }}, {{ d.heading }}</a></h3>
+    <blockquote>{{ d.body }}</blockquote>
+  </div>
+  <form method="post" action="/review/{{ d.id }}">
+    <p><label>{{ 'Command' if d.kind == 'command' else 'Term' }}<br><input name="title" value="{{ d.title }}" maxlength="200"></label></p>
+    <p><label>{{ 'What it does' if d.kind == 'command' else 'Meaning' }}<br><textarea name="what" rows="3" maxlength="1000">{{ d.what }}</textarea></label></p>
+    {% if d.kind == 'command' %}
+    <p><label>Why you'd use it<br><textarea name="why" rows="2" maxlength="1000">{{ d.why }}</textarea></label></p>
+    {% else %}
+    <p><label>Related terms<br><input name="related" value="{{ d.related }}" maxlength="300"></label></p>
+    {% endif %}
+    <button name="action" value="approve">Approve (with any edits)</button>
+    <button name="action" value="reject">Reject</button>
+  </form>
+</section>
+{% endfor %}
+{% endblock %}

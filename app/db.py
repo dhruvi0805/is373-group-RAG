@@ -38,6 +38,13 @@ CREATE TABLE IF NOT EXISTS entries (
     reviewed_by TEXT,
     reviewed_at TEXT
 );
+
+-- People allowed to approve, edit or reject drafts (#7). Added with
+-- `python -m app.manage add-reviewer NAME`; there is no public signup.
+CREATE TABLE IF NOT EXISTS reviewers (
+    username TEXT PRIMARY KEY,
+    password_hash TEXT NOT NULL
+);
 """
 
 

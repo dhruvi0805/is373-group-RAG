@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>IS373 Course Reference</h1>
+<p>Commands and terms from the course material, each checked by a person and linked to its source.</p>
+{% if entries %}
+<ul>
+  {% for entry in entries %}
+  <li><strong>{{ entry.title }}</strong>: {{ entry.what }}
+    (<a href="{{ entry.anchor_url }}">{{ entry.source_id }}, {{ entry.heading }}</a>)</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No approved entries yet.</p>
+{% endif %}
+{% endblock %}

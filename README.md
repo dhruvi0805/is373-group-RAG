@@ -6,7 +6,29 @@ IS373-001, Fall 2026 · Deliverable 3: group content system + problem research.
 
 A tool that turns the IS373 course material spread across Canvas, course sites and GitHub repos into a reviewed, searchable reference: a **command cheat sheet** (command, what it does, why you'd use it) and a **glossary** (term, plain-English meaning, related terms). AI drafts each entry from the course sources, a teammate reviews and approves it, and only approved entries are published, each linked to the page it came from.
 
-This repository is our one shared record for Plan, Build, Checked Release and Improve. The plan lives in [docs/plan.md](docs/plan.md); code will live in `app/` from Build.
+This repository is our one shared record for Plan, Build, Checked Release and Improve. The plan lives in [docs/plan.md](docs/plan.md); the app lives in `app/`.
+
+## Build status
+
+| Issue | Slice | Owner | Status |
+| --- | --- | --- | --- |
+| [#4](https://github.com/mcbridgeee/is373-group-course-reference/issues/4) | App skeleton, tests, CI | Bridget | in progress |
+| [#5](https://github.com/mcbridgeee/is373-group-course-reference/issues/5) | Import S01, skip unchanged re-imports | Ann | planned |
+| [#6](https://github.com/mcbridgeee/is373-group-course-reference/issues/6) | AI drafting | Dhruvi | planned |
+| [#7](https://github.com/mcbridgeee/is373-group-course-reference/issues/7) | Review queue | Bridget | planned |
+| [#8](https://github.com/mcbridgeee/is373-group-course-reference/issues/8) | Reference page and search | Bridget | planned |
+| [#9](https://github.com/mcbridgeee/is373-group-course-reference/issues/9) | Hosting on Bridget's server | Bridget | planned |
+
+## Run it locally
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+python -m pytest -q
+uvicorn app.main:create_app --factory --reload   # http://127.0.0.1:8000
+```
+
+**How we work:** one issue, one branch, one pull request. Never push to `main`; merge after CI passes and a teammate reviews. The shared tables are in `app/db.py`; change them only in a PR everyone sees.
 
 ## Research review index
 
@@ -39,6 +61,7 @@ This repository is our one shared record for Plan, Build, Checked Release and Im
 | Stage | Due (Eastern) | All submitted |
 | --- | --- | --- |
 | Plan | Nov 17, 1 p.m. | |
-| Build | Nov 24, 1 p.m. | |
-| Checked Release | Dec 3, 1 p.m. | |
-| Improve | Dec 10, 11:59 p.m. | |
+| Demo (Final Product) | Dec 8 or 10, in class | |
+| Build | Dec 11, 11:59 p.m. | |
+| Checked Release | Dec 11, 11:59 p.m. | |
+| Improve | Dec 11, 11:59 p.m. | |

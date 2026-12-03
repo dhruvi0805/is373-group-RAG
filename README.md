@@ -18,6 +18,7 @@ This repository is our one shared record for Plan, Build, Checked Release and Im
 | [#7](https://github.com/mcbridgeee/is373-group-course-reference/issues/7) | Review queue | Bridget | checked locally and in CI |
 | [#8](https://github.com/mcbridgeee/is373-group-course-reference/issues/8) | Reference page and search | Bridget | checked locally and in CI |
 | [#9](https://github.com/mcbridgeee/is373-group-course-reference/issues/9) | Hosting on Bridget's server | Bridget | planned |
+| [#14](https://github.com/mcbridgeee/is373-group-course-reference/issues/14) | Bridget's version of import and drafting | Bridget | checked locally and in CI |
 
 ## Run it locally
 
@@ -26,6 +27,8 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 python -m pytest -q
 python -m app.manage add-reviewer YOURNAME           # asks for a password
+python -m app.manage import S01                      # run twice: second says "no changes"
+python -m app.manage draft                           # needs GROQ_API_KEY in your environment
 uvicorn app.main:create_app --factory --reload   # http://127.0.0.1:8000, reviewers sign in at /login
 ```
 

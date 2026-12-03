@@ -35,7 +35,6 @@ def groq_complete(section_heading, section_body):
         json={
             "model": os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b"),
             "temperature": 0.2,
-            "response_format": {"type": "json_object"},
             "messages": [
                 {"role": "system", "content": PROMPT},
                 {
@@ -46,8 +45,23 @@ def groq_complete(section_heading, section_body):
         },
         timeout=60,
     )
-    response.raise_for_status()
+    if response.status_code >= 400:
+        # Groq's message says why (never contains the key), so show it.
+        raise DraftError(f"Groq {response.status_code}: {response.text[:300]}")
     return response.json()["choices"][0]["message"]["content"]
+
+
+class DraftError(Exception):
+    pass
+
+
+def parse_reply(text):
+    """Pull the JSON object out of a reply, even if the model wrapped it in prose."""
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end <= start:
+        raise ValueError("no JSON object in reply")
+    data = json.loads(text[start : end + 1])
+    return data.get("entries", []) if isinstance(data, dict) else []
 
 
 def clean(item):
@@ -63,8 +77,12 @@ def clean(item):
     return entry
 
 
-def draft_entries(connection, complete=groq_complete):
-    """Draft entries for every section that has none. Return the count saved."""
+def draft_entries(connection, complete=groq_complete, report=print):
+    """Draft entries for every section that has none. Return the count saved.
+
+    A section whose reply fails or can't be read is tried once more, then
+    skipped with a message, so one bad reply doesn't stop the rest.
+    """
     sections = connection.execute("""
         SELECT s.id, s.heading, s.body FROM sections s
         WHERE NOT EXISTS (SELECT 1 FROM entries e WHERE e.section_id = s.id)
@@ -72,11 +90,16 @@ def draft_entries(connection, complete=groq_complete):
         """).fetchall()
     saved = 0
     for section in sections:
-        try:
-            items = json.loads(complete(section["heading"], section["body"]))
-            items = items.get("entries", []) if isinstance(items, dict) else []
-        except (ValueError, AttributeError):
-            continue  # a malformed reply drafts nothing for this section
+        items = None
+        for attempt in (1, 2):
+            try:
+                items = parse_reply(complete(section["heading"], section["body"]))
+                break
+            except (DraftError, ValueError, AttributeError) as error:
+                if attempt == 2:
+                    report(f"Skipped '{section['heading']}': {error}")
+        if items is None:
+            continue
         for entry in filter(None, map(clean, items)):
             connection.execute(
                 "INSERT INTO entries (section_id, kind, title, what, why, related)"

@@ -81,3 +81,29 @@ def test_malformed_model_reply_drafts_nothing(tmp_path):
     with connection(tmp_path) as c:
         importer.import_text(c, "S01", GUIDE)
         assert drafter.draft_entries(c, complete=lambda h, b: "not json") == 0
+
+
+def test_reply_wrapped_in_prose_is_still_read(tmp_path):
+    reply = 'Here you go:\n{"entries": [{"kind": "term", "title": "Fork", "what": "A copy"}]}\nDone.'
+    with connection(tmp_path) as c:
+        importer.import_text(c, "S01", GUIDE)
+        assert drafter.draft_entries(c, complete=lambda h, b: reply) == 2
+
+
+def test_failed_section_is_retried_once_then_skipped(tmp_path):
+    calls, messages = [], []
+
+    def flaky(heading, body):
+        calls.append(heading)
+        if heading.startswith("3."):
+            raise drafter.DraftError("Groq 400: json_validate_failed")
+        return (
+            '{"entries": [{"kind": "term", "title": "Owner", "what": "One per task"}]}'
+        )
+
+    with connection(tmp_path) as c:
+        importer.import_text(c, "S01", GUIDE)
+        saved = drafter.draft_entries(c, complete=flaky, report=messages.append)
+    assert saved == 1
+    assert calls.count("3. Issue → Branch → Pull Request") == 2
+    assert "json_validate_failed" in messages[0]

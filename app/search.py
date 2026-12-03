@@ -91,6 +91,22 @@ def default_embedder():
     return DefaultEmbeddingFunction()
 
 
+def meaning_text(entry):
+    """What vector search compares against.
+
+    A command's literal text (quotes, flags, issue numbers) pulled a real
+    paraphrase below the floor: "How do I save my changes with a message?"
+    scored 0.30 against the full git commit entry and 0.51 without the command
+    text (checked Dec 3). So commands are matched on what they do; terms keep
+    their name, which carries the meaning.
+    """
+    if entry["kind"] == "command":
+        parts = (entry["what"], entry["why"])
+    else:
+        parts = (entry["title"], entry["what"], entry["related"])
+    return " ".join(part for part in parts if part)
+
+
 class VectorIndex:
     """Embeds each approved entry once and caches it by its text."""
 
@@ -109,7 +125,7 @@ class VectorIndex:
         q = self.vector(query)
         scored = []
         for entry in entries:
-            v = self.vector(entry_text(entry))
+            v = self.vector(meaning_text(entry))
             score = sum(a * b for a, b in zip(q, v))
             if score >= VECTOR_FLOOR:
                 scored.append((score, entry))

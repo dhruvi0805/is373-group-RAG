@@ -23,7 +23,7 @@ def add_review_routes(app, settings, templates):
 
     @app.get("/login")
     def login_form(request: Request):
-        return page(request, "login.html", {"error": None})
+        return page(request, "login.html", {"error": None, "page": "login"})
 
     @app.post("/login")
     def login(request: Request, username: str = Form(""), password: str = Form("")):
@@ -67,7 +67,11 @@ def add_review_routes(app, settings, templates):
                     "SELECT status, COUNT(*) FROM entries GROUP BY status"
                 ).fetchall()
             )
-        return page(request, "review.html", {"drafts": drafts, "counts": counts})
+        return page(
+            request,
+            "review.html",
+            {"drafts": drafts, "counts": counts, "page": "review"},
+        )
 
     @app.post("/review/{entry_id}")
     def decide(

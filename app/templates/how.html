@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}How it works · IS373 Cheat Sheet{% endblock %}
+{% block main %}
+<div class="intro">
+  <h1>How an entry gets here</h1>
+  <p>Course information is spread across Canvas, course sites and many repos. This reference pulls commands and terms out of that material, and a person checks every one before students see it.</p>
+</div>
+<ol class="steps">
+  <li><h2>Import a course source</h2><p>The app downloads a permitted source (so far, S01: the Linux, Vim, Git, Docker and Python survival guide) and splits it into sections. Each section keeps its link and a fingerprint of its text, so a re-import skips anything unchanged and flags anything that changed.</p></li>
+  <li><h2>AI drafts entries</h2><p>For each section, a language model (Groq) writes command or glossary entries using only that section's text. Drafts are private.</p></li>
+  <li><h2>A teammate reviews</h2><p>A signed-in reviewer reads each draft next to the passage it came from, then approves it (with any edits) or rejects it. Wrong or unsupported drafts never get published.</p></li>
+  <li><h2>Students read and search</h2><p>Only approved entries appear, each linked to its source. Search runs two ways side by side, by meaning and by exact words, so the team can compare them.</p></li>
+</ol>
+<div class="prose">
+  <h2>What it won't do</h2>
+  <p>It doesn't answer questions the course material doesn't cover. Searching for something like AWS deployment shows "No matching entry in the course reference" instead of a guess.</p>
+</div>
+{% endblock %}

@@ -63,7 +63,7 @@ def client(tmp_path):
 
 def test_home_groups_cheat_sheet_and_glossary(tmp_path):
     page = client(tmp_path).get("/").text
-    assert page.index("Command cheat sheet") < page.index("git commit -m")
+    assert page.index(">Commands<") < page.index("git commit -m")
     assert page.index("Glossary") < page.index("Traefik")
     assert "https://example.test#3" in page  # story 2: source link on every entry
 
@@ -98,3 +98,22 @@ def test_keyword_ranks_title_matches_first():
         {"title": "git commit -m", "what": "saves", "why": "", "related": ""},
     ]
     assert search.keyword_search(entries, "commit")[0]["title"] == "git commit -m"
+
+
+def test_commands_are_matched_on_what_they_do():
+    command = {
+        "kind": "command",
+        "title": 'git commit -m "x #12"',
+        "what": "Saves",
+        "why": "Links",
+        "related": "",
+    }
+    term = {
+        "kind": "term",
+        "title": "Fork",
+        "what": "A copy",
+        "why": "",
+        "related": "clone",
+    }
+    assert search.meaning_text(command) == "Saves Links"
+    assert search.meaning_text(term) == "Fork A copy clone"

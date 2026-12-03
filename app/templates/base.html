@@ -3,16 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}IS373 Course Reference{% endblock %}</title>
+  <title>{% block title %}IS373 Cheat Sheet{% endblock %}</title>
+  <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
-  <header>
-    <a href="/">IS373 Course Reference</a>
-    {% if reviewer %}
-      · <a href="/review">Review queue</a>
-      <form method="post" action="/logout" style="display:inline"><button>Sign out {{ reviewer }}</button></form>
-    {% endif %}
+  <header class="site-header">
+    <div class="inner">
+      <a class="wordmark" href="/">IS373 Cheat Sheet <span class="tag">reviewed</span></a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/" {% if page == 'home' %}aria-current="page"{% endif %}>Reference</a>
+        <a href="/how-it-works" {% if page == 'how' %}aria-current="page"{% endif %}>How it works</a>
+        {% if reviewer %}
+          <a href="/review" {% if page == 'review' %}aria-current="page"{% endif %}>Review queue</a>
+          <form method="post" action="/logout"><button class="btn-link">Sign out</button></form>
+        {% else %}
+          <a href="/login" {% if page == 'login' %}aria-current="page"{% endif %}>Reviewer sign-in</a>
+        {% endif %}
+      </nav>
+    </div>
   </header>
-  <main>{% block main %}{% endblock %}</main>
+  <main class="inner">{% block main %}{% endblock %}</main>
+  <footer class="site-footer"><div class="inner">IS373-001, Fall 2026 group project by Bridget McTiernan, Ann Carlos and Dhruvi Malusare. Entries are AI-drafted from course material and approved by a team reviewer. <a href="https://github.com/mcbridgeee/is373-group-course-reference">Code and record</a></div></footer>
+  <script>
+    document.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-copy]");
+      if (!button || !navigator.clipboard) return;
+      navigator.clipboard.writeText(button.getAttribute("data-copy")).then(function () {
+        var label = button.textContent; button.textContent = "Copied";
+        setTimeout(function () { button.textContent = label; }, 1200);
+      });
+    });
+  </script>
 </body>
 </html>

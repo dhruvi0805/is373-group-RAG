@@ -50,3 +50,22 @@ def test_status_must_be_known(tmp_path):
     _, settings = make_client(tmp_path)
     with pytest.raises(sqlite3.IntegrityError):
         add_entry(settings, "x", "published")
+
+
+def test_how_it_works_and_styles_load(tmp_path):
+    client, _ = make_client(tmp_path)
+    assert "How an entry gets here" in client.get("/how-it-works").text
+    css = client.get("/static/site.css")
+    assert css.status_code == 200 and "Plex Sans" in css.text
+    assert (
+        client.get("/static/fonts/ibm-plex-sans-latin-400-normal.woff2").status_code
+        == 200
+    )
+
+
+def test_passage_filter_escapes_and_formats():
+    from app.main import passage
+
+    out = str(passage("**Bold** run `git push` <script> ([GitHub Docs][1])"))
+    assert "<strong>Bold</strong>" in out and "<code>git push</code>" in out
+    assert "<script>" not in out and "GitHub Docs" not in out

@@ -18,7 +18,8 @@ This repository is our one shared record for Plan, Build, Checked Release and Im
 | [#7](https://github.com/mcbridgeee/is373-group-course-reference/issues/7) | Review queue | Bridget | checked locally and in CI |
 | [#8](https://github.com/mcbridgeee/is373-group-course-reference/issues/8) | Reference page and search | Bridget | checked locally and in CI |
 | [#9](https://github.com/mcbridgeee/is373-group-course-reference/issues/9) | Hosting on Bridget's server | Bridget | planned |
-| [#14](https://github.com/mcbridgeee/is373-group-course-reference/issues/14) | Bridget's version of import and drafting | Bridget | checked locally and in CI |
+| [#14](https://github.com/mcbridgeee/is373-group-course-reference/issues/14) | Bridget's version of import and drafting | Bridget | merged, hosted |
+| [#16](https://github.com/mcbridgeee/is373-group-course-reference/issues/16) | Site design and "How it works" page | Bridget | checked locally and in CI |
 
 ## Run it locally
 

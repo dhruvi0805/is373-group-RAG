@@ -1,29 +1,38 @@
 {% extends "base.html" %}
-{% block title %}Review queue{% endblock %}
+{% block title %}Review queue · IS373 Cheat Sheet{% endblock %}
 {% block main %}
-<h1>Review queue</h1>
-<p>{{ counts.get('draft', 0) }} waiting · {{ counts.get('approved', 0) }} approved · {{ counts.get('rejected', 0) }} rejected</p>
+<div class="intro">
+  <h1>Review queue</h1>
+  <p class="queue-status">{{ counts.get('draft', 0) }} waiting · {{ counts.get('approved', 0) }} approved · {{ counts.get('rejected', 0) }} rejected</p>
+</div>
 {% if not drafts %}
-<p>No drafts are waiting for review.</p>
+<div class="empty"><h2>Nothing to review</h2><p>New drafts appear here after the team imports a source and runs drafting.</p></div>
 {% endif %}
 {% for d in drafts %}
-<section aria-labelledby="draft-{{ d.id }}">
-  <h2 id="draft-{{ d.id }}">Draft {{ d.id }}: {{ d.title }}</h2>
-  <div>
-    <h3>Source: <a href="{{ d.anchor_url }}">{{ d.source_id }}, {{ d.heading }}</a></h3>
-    <blockquote>{{ d.body }}</blockquote>
+<article class="draft" aria-labelledby="draft-{{ d.id }}">
+  <div class="draft-head">
+    <span class="kind">{{ d.kind }}</span>
+    <h2 id="draft-{{ d.id }}" style="font-size:16px">{{ d.title }}</h2>
   </div>
-  <form method="post" action="/review/{{ d.id }}">
-    <p><label>{{ 'Command' if d.kind == 'command' else 'Term' }}<br><input name="title" value="{{ d.title }}" maxlength="200"></label></p>
-    <p><label>{{ 'What it does' if d.kind == 'command' else 'Meaning' }}<br><textarea name="what" rows="3" maxlength="1000">{{ d.what }}</textarea></label></p>
-    {% if d.kind == 'command' %}
-    <p><label>Why you'd use it<br><textarea name="why" rows="2" maxlength="1000">{{ d.why }}</textarea></label></p>
-    {% else %}
-    <p><label>Related terms<br><input name="related" value="{{ d.related }}" maxlength="300"></label></p>
-    {% endif %}
-    <button name="action" value="approve">Approve (with any edits)</button>
-    <button name="action" value="reject">Reject</button>
-  </form>
-</section>
+  <div class="draft-body">
+    <div class="passage">
+      <h3>Source: <a href="{{ d.anchor_url }}">{{ d.source_id }} · {{ d.heading }}</a></h3>
+      <div class="text">{{ d.body | passage }}</div>
+    </div>
+    <form method="post" action="/review/{{ d.id }}">
+      <div class="field"><label for="t{{ d.id }}">{{ 'Command' if d.kind == 'command' else 'Term' }}</label><input id="t{{ d.id }}" name="title" value="{{ d.title }}" maxlength="200" {% if d.kind == 'command' %}class="mono-input"{% endif %}></div>
+      <div class="field"><label for="w{{ d.id }}">{{ 'What it does' if d.kind == 'command' else 'Meaning' }}</label><textarea id="w{{ d.id }}" name="what" rows="3" maxlength="1000">{{ d.what }}</textarea></div>
+      {% if d.kind == 'command' %}
+      <div class="field"><label for="y{{ d.id }}">Why you'd use it</label><textarea id="y{{ d.id }}" name="why" rows="2" maxlength="1000">{{ d.why }}</textarea></div>
+      {% else %}
+      <div class="field"><label for="r{{ d.id }}">Related terms</label><input id="r{{ d.id }}" name="related" value="{{ d.related }}" maxlength="300"></div>
+      {% endif %}
+      <div class="actions">
+        <button class="btn btn-primary" name="action" value="approve">Approve</button>
+        <button class="btn btn-secondary" name="action" value="reject">Reject</button>
+      </div>
+    </form>
+  </div>
+</article>
 {% endfor %}
 {% endblock %}

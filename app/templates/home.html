@@ -1,18 +1,29 @@
 {% extends "base.html" %}
 {% from "_entry.html" import entry_item %}
 {% block main %}
-<h1>IS373 Course Reference</h1>
-<p>Commands and terms from the course material, each checked by a person and linked to its source.</p>
+<div class="intro">
+  <h1>IS373 Cheat Sheet</h1>
+  <p>Commands and terms from the course's own material. AI writes a first draft, a teammate checks it against the source, and only approved entries appear here.</p>
+</div>
 {% include "_searchbox.html" %}
+
 {% if not commands and not terms %}
-<p>No approved entries yet.</p>
+<div class="empty">
+  <h2>No approved entries yet</h2>
+  <p>Drafts are waiting for a reviewer. Each one has to be checked against its source before it shows up here. <a href="/how-it-works">How entries get here</a></p>
+</div>
 {% endif %}
+
 {% if commands %}
-<h2>Command cheat sheet</h2>
-<ul>{% for entry in commands %}{{ entry_item(entry) }}{% endfor %}</ul>
+<section class="section" aria-labelledby="commands">
+  <div class="section-head"><h2 id="commands">Commands</h2><span class="count">{{ commands|length }} approved</span></div>
+  <ul class="entries">{% for entry in commands %}{{ entry_item(entry) }}{% endfor %}</ul>
+</section>
 {% endif %}
 {% if terms %}
-<h2>Glossary</h2>
-<ul>{% for entry in terms %}{{ entry_item(entry) }}{% endfor %}</ul>
+<section class="section" aria-labelledby="glossary">
+  <div class="section-head"><h2 id="glossary">Glossary</h2><span class="count">{{ terms|length }} approved</span></div>
+  <ul class="entries">{% for entry in terms %}{{ entry_item(entry) }}{% endfor %}</ul>
+</section>
 {% endif %}
 {% endblock %}

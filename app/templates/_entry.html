@@ -1,8 +1,16 @@
 {% macro entry_item(entry) %}
-<li>
-  <strong>{% if entry.kind == 'command' %}<code>{{ entry.title }}</code>{% else %}{{ entry.title }}{% endif %}</strong>: {{ entry.what }}
-  {% if entry.why %}<br>Why: {{ entry.why }}{% endif %}
-  {% if entry.related %}<br>Related: {{ entry.related }}{% endif %}
-  <br><small>Source: <a href="{{ entry.anchor_url }}">{{ entry.source_id }}, {{ entry.heading }}</a></small>
+<li class="entry">
+  <div class="entry-title">
+    {% if entry.kind == 'command' %}
+      <code class="cmd">{{ entry.title }}</code>
+      <button class="copy" type="button" data-copy="{{ entry.title }}" aria-label="Copy {{ entry.title }}">Copy</button>
+    {% else %}
+      <span class="term">{{ entry.title }}</span>
+    {% endif %}
+  </div>
+  <p class="what">{{ entry.what }}</p>
+  {% if entry.why %}<p class="why">{{ entry.why }}</p>{% endif %}
+  {% if entry.related %}<p class="related">Related: {{ entry.related }}</p>{% endif %}
+  <p class="source">From <a href="{{ entry.anchor_url }}">{{ entry.source_id }} · {{ entry.heading }}</a></p>
 </li>
 {% endmacro %}

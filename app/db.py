@@ -64,8 +64,10 @@ def initialize(path: Path) -> None:
 def approved_entries(connection: sqlite3.Connection):
     """Only approved entries are ever public (stories 3 and 4, E6)."""
     return connection.execute("""
-        SELECT e.*, s.heading, s.anchor_url, s.source_id
+        SELECT e.*, s.heading, s.anchor_url, s.source_id, s.body AS section_body,
+               src.title AS source_title
         FROM entries e JOIN sections s ON s.id = e.section_id
+        JOIN sources src ON src.id = s.source_id
         WHERE e.status = 'approved'
         ORDER BY e.kind, e.title
         """).fetchall()

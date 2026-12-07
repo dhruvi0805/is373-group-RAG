@@ -61,8 +61,8 @@ def client(tmp_path):
     return TestClient(app)
 
 
-def test_home_groups_cheat_sheet_and_glossary(tmp_path):
-    page = client(tmp_path).get("/").text
+def test_browse_groups_cheat_sheet_and_glossary(tmp_path):
+    page = client(tmp_path).get("/browse").text
     assert page.index(">Commands<") < page.index("git commit -m")
     assert page.index("Glossary") < page.index("Traefik")
     assert "https://example.test#3" in page  # story 2: source link on every entry
@@ -117,3 +117,35 @@ def test_commands_are_matched_on_what_they_do():
     }
     assert search.meaning_text(command) == "Saves Links"
     assert search.meaning_text(term) == "Fork A copy clone"
+
+
+def test_chat_reply_is_approved_entries_with_source(tmp_path):
+    page = client(tmp_path).get("/ask", params={"q": "save my changes with a message"})
+    assert page.status_code == 200
+    assert "git commit -m" in page.text
+    assert "https://example.test#3" in page.text  # story 2
+    assert "draft only" not in page.text  # E6: drafts never reach the chat
+
+
+def test_chat_exact_words_mode_uses_keyword_search(tmp_path):
+    page = client(tmp_path).get("/ask", params={"q": "Traefik", "mode": "words"}).text
+    assert "Traefik" in page and "by exact words" in page
+
+
+def test_chat_uncovered_question_says_no_match(tmp_path):
+    page = client(tmp_path).get("/ask", params={"q": "How do I deploy to AWS?"}).text
+    assert search.NO_MATCH in page
+    assert "data-entry" not in page  # E5: zero results
+
+
+def test_chat_empty_and_long_questions_get_a_message(tmp_path):
+    c = client(tmp_path)
+    assert c.get("/ask", params={"q": " "}).status_code == 400
+    assert c.get("/ask", params={"q": "x" * 500}).status_code == 400
+
+
+def test_home_is_the_chat_and_works_without_javascript(tmp_path):
+    c = client(tmp_path)
+    assert "Ask the class material" in c.get("/").text
+    page = c.get("/", params={"q": "save my changes with a message"}).text
+    assert "git commit -m" in page and "data-turn" in page

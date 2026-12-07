@@ -1,0 +1,13 @@
+{% from "_entry.html" import entry_card %}
+<div class="turn" data-turn>
+  <p class="q">{{ turn.q }}</p>
+  {% if turn.problem %}
+  <div class="none" role="alert"><b>{{ turn.problem }}</b></div>
+  {% elif turn.results %}
+  <p class="found"><b>{{ turn.results|length }} reviewed {{ 'entry' if turn.results|length == 1 else 'entries' }}</b> {{ 'matches' if turn.results|length == 1 else 'match' }} your question{{ ' by meaning' if turn.mode == 'meaning' else ' by exact words' }}. Each one was checked by a teammate against the class source.</p>
+  {% for entry in turn.results %}{{ entry_card(entry, loop.first) }}{% endfor %}
+  <p class="turn-foot"><a href="/search?q={{ turn.q | urlencode }}">Compare meaning and exact-word results</a></p>
+  {% else %}
+  <div class="none" role="status"><b>{{ no_match }}.</b><span>Nothing approved so far covers "{{ turn.q }}". Cheetsheet only answers from the class material it was built from, so it won't guess.{% if turn.mode == 'meaning' %} You can also try exact words.{% endif %}</span></div>
+  {% endif %}
+</div>

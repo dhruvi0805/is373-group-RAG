@@ -1,9 +1,13 @@
 {% extends "base.html" %}
 {% from "_entry.html" import entry_item %}
-{% block title %}{{ q or 'Search' }} · IS373 Cheat Sheet{% endblock %}
+{% block title %}{{ q or 'Compare' }} · Cheetsheet{% endblock %}
 {% block main %}
-<div class="intro"><h1>Search</h1></div>
-{% include "_searchbox.html" %}
+<div class="intro"><h1>Meaning vs. exact words</h1><p>The same question run through both searches, side by side. This is the comparison in our plan's evaluation set.</p></div>
+<form class="search" method="get" action="/search" role="search">
+  <label class="visually-hidden" for="q">Question</label>
+  <input id="q" name="q" value="{{ q or '' }}" maxlength="200" placeholder="Ask in your own words">
+  <button class="btn btn-primary">Compare</button>
+</form>
 {% if problem %}
 <p class="alert" role="alert" style="margin-top:24px">{{ problem }}</p>
 {% elif not keyword and not vector %}

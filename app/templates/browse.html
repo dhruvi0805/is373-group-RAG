@@ -1,19 +1,17 @@
 {% extends "base.html" %}
 {% from "_entry.html" import entry_item %}
+{% block title %}Browse · Cheetsheet{% endblock %}
 {% block main %}
 <div class="intro">
-  <h1>IS373 Cheat Sheet</h1>
-  <p>Commands and terms from the course's own material. AI writes a first draft, a teammate checks it against the source, and only approved entries appear here.</p>
+  <h1>Browse the cheat sheet</h1>
+  <p>Every command and term a teammate has approved, each linked to the class material it came from.</p>
 </div>
-{% include "_searchbox.html" %}
-
 {% if not commands and not terms %}
 <div class="empty">
   <h2>No approved entries yet</h2>
   <p>Drafts are waiting for a reviewer. Each one has to be checked against its source before it shows up here. <a href="/how-it-works">How entries get here</a></p>
 </div>
 {% endif %}
-
 {% if commands %}
 <section class="section" aria-labelledby="commands">
   <div class="section-head"><h2 id="commands">Commands</h2><span class="count">{{ commands|length }} approved</span></div>

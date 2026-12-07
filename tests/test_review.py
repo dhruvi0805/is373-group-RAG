@@ -64,7 +64,7 @@ def test_queue_shows_draft_beside_its_source(tmp_path):
 
 def test_draft_is_private_until_approved_with_edits(tmp_path):
     client, _ = setup(tmp_path)
-    assert "git commit -m" not in client.get("/").text  # E6
+    assert "git commit -m" not in client.get("/browse").text  # E6
     sign_in(client)
     client.post(
         "/review/1",
@@ -74,7 +74,7 @@ def test_draft_is_private_until_approved_with_edits(tmp_path):
             "what": "Saves staged changes",
         },
     )
-    home = client.get("/").text
+    home = client.get("/browse").text
     assert "Saves staged changes" in home  # story 4: edited text is published
     assert "draft text" not in home
 
@@ -83,7 +83,7 @@ def test_rejected_draft_never_appears(tmp_path):
     client, _ = setup(tmp_path)
     sign_in(client)
     client.post("/review/2", data={"action": "reject"})
-    assert "git push --force" not in client.get("/").text
+    assert "git push --force" not in client.get("/browse").text
     assert "git push --force" not in client.get("/review").text
 
 

@@ -1,6 +1,7 @@
-"""IS373 Course Reference web app."""
+"""Cheetsheet: the IS373 course reference web app."""
 
 import re
+from datetime import datetime
 
 from markupsafe import Markup, escape
 from pathlib import Path
@@ -25,7 +26,21 @@ def passage(text):
     return Markup(safe)
 
 
+def day(value):
+    """'2026-12-03T17:02:11+00:00' -> 'Dec 3'."""
+    try:
+        return datetime.fromisoformat(value).strftime("%b %-d")
+    except (TypeError, ValueError):
+        return ""
+
+
+def person(value):
+    return (value or "").strip().capitalize()
+
+
 TEMPLATES.env.filters["passage"] = passage
+TEMPLATES.env.filters["day"] = day
+TEMPLATES.env.filters["person"] = person
 
 
 def create_app(settings: Settings | None = None, embedder=None) -> FastAPI:
@@ -35,7 +50,9 @@ def create_app(settings: Settings | None = None, embedder=None) -> FastAPI:
     ):
         raise RuntimeError("Set APP_SECRET in .env before running on a server.")
     db.initialize(settings.database)
-    app = FastAPI(title="IS373 Course Reference", docs_url=None, redoc_url=None)
+    app = FastAPI(
+        title="Cheetsheet: IS373 course reference", docs_url=None, redoc_url=None
+    )
 
     app.mount(
         "/static",
@@ -56,27 +73,86 @@ def create_app(settings: Settings | None = None, embedder=None) -> FastAPI:
     def health():
         return {"status": "ok"}
 
-    @app.get("/")
-    def home(request: Request):
+    index = None
+
+    def approved():
         with db.connect(settings.database) as connection:
-            entries = db.approved_entries(connection)
-        commands = [e for e in entries if e["kind"] == "command"]
-        terms = [e for e in entries if e["kind"] == "term"]
+            return db.approved_entries(connection)
+
+    def counts(entries):
+        return {
+            "commands": sum(1 for e in entries if e["kind"] == "command"),
+            "terms": sum(1 for e in entries if e["kind"] == "term"),
+        }
+
+    def reply(query, mode, entries):
+        """One chat turn: approved entries only, never AI-written text (plan, approach B)."""
+        nonlocal index
+        turn = {"q": query, "mode": mode, "problem": None, "results": []}
+        if not query:
+            turn["problem"] = "Type a command or a question to search."
+        elif len(query) > search.MAX_QUERY:
+            turn["problem"] = "That question is too long. Try a shorter one."
+        elif mode == "words":
+            turn["results"] = search.keyword_search(entries, query)
+        else:
+            if index is None:
+                index = search.VectorIndex(embedder or search.default_embedder())
+            turn["results"] = index.search(entries, query)
+        return turn
+
+    def mode_of(value):
+        return "words" if value == "words" else "meaning"
+
+    @app.get("/")
+    def home(request: Request, q: str = "", mode: str = "meaning"):
+        entries = approved()
+        query = q.strip()
+        turns = [reply(query, mode_of(mode), entries)] if query else []
         return TEMPLATES.TemplateResponse(
             request,
-            "home.html",
+            "chat.html",
             {
-                "commands": commands,
-                "terms": terms,
-                "page": "home",
+                "turns": turns,
+                "mode": mode_of(mode),
+                "counts": counts(entries),
+                "no_match": search.NO_MATCH,
+                "page": "ask",
                 "reviewer": reviewer(request),
             },
         )
 
-    index = None
+    @app.get("/ask")
+    def ask(request: Request, q: str = "", mode: str = "meaning"):
+        """The chat page calls this so a reply appears without a page reload."""
+        turn = reply(q.strip(), mode_of(mode), approved())
+        return TEMPLATES.TemplateResponse(
+            request,
+            "_turn.html",
+            {"turn": turn, "no_match": search.NO_MATCH},
+            status_code=400 if turn["problem"] else 200,
+        )
+
+    @app.get("/browse")
+    def browse(request: Request):
+        entries = approved()
+        commands = [e for e in entries if e["kind"] == "command"]
+        terms = [e for e in entries if e["kind"] == "term"]
+        return TEMPLATES.TemplateResponse(
+            request,
+            "browse.html",
+            {
+                "commands": commands,
+                "terms": terms,
+                "counts": counts(entries),
+                "page": "browse",
+                "reviewer": reviewer(request),
+            },
+        )
 
     @app.get("/search")
     def search_page(request: Request, q: str = ""):
+        """Both rankings side by side: the plan's keyword vs. vector comparison (E1, E2, E5)."""
         nonlocal index
         query = q.strip()
         context = {
@@ -84,6 +160,7 @@ def create_app(settings: Settings | None = None, embedder=None) -> FastAPI:
             "problem": None,
             "keyword": [],
             "vector": [],
+            "page": "compare",
             "reviewer": reviewer(request),
         }
         if not query:
@@ -91,8 +168,7 @@ def create_app(settings: Settings | None = None, embedder=None) -> FastAPI:
         elif len(query) > search.MAX_QUERY:
             context["problem"] = "That search is too long. Try a shorter question."
         else:
-            with db.connect(settings.database) as connection:
-                entries = db.approved_entries(connection)
+            entries = approved()
             if index is None:
                 index = search.VectorIndex(embedder or search.default_embedder())
             context["keyword"] = search.keyword_search(entries, query)

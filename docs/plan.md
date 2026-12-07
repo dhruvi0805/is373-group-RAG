@@ -4,6 +4,7 @@
 
 ## Changed / checked / next
 
+- **Changed (Build, Dec 7):** after the professor asked for chat-first and a teammate proposed a retrieve, Groq, answer pipeline, the chat now also writes a short answer from the top source passages ([#22](https://github.com/mcbridgeee/is373-group-course-reference/issues/22)). It cites each passage, is labeled "Written by AI, not reviewed", and is never called when no passage clears the floor (E5). Reviewed entries still show under it with who checked them, so the review queue stays the gate for the published reference.
 - **Changed (Plan, Nov 15–17):** The first draft proposed the concept, sources, workflow, retrieval approach, stories and owner/reviewer split, and each member reviewed it. Dhruvi's review ([#2](https://github.com/mcbridgeee/is373-group-course-reference/issues/2)) made E1, E2 and E5 measurable with a top-three rule and a no-match message. Ann's review ([#1](https://github.com/mcbridgeee/is373-group-course-reference/issues/1)) led to story 5 and E7 defining how a re-import detects unchanged content and what it reports. The Nov 17 source check corrected S02, S04 and S05.
 - **Checked (actually run):** the [source check on Nov 17](#source-check-run-on-nov-17-executed-not-planned) cloned or opened all five sources and confirmed the S01 text used in the trace. Every story and evaluation item is still `planned`; nothing has been built.
 - **Next:** an outside peer (from another team) follows the source trace and questions one assumption ([#3](https://github.com/mcbridgeee/is373-group-course-reference/issues/3)); all three members mark the decisions they agree to as `agreed` in the index; confirm sources and team size with Professor Williams; choose hosting before Build.
@@ -119,6 +120,8 @@ Planned student questions, written before anything is built. Expected sources ar
 | E4 | Ordinary useful | What is chunking? | Chunking glossary entry · S05 | Plain-English meaning with a source link | planned |
 | E5 | Not covered | How do I deploy to AWS? | none | Passes if the UI shows “No matching entry in the course reference” and displays zero results. | planned |
 | E6 | Review gate | Search for a term whose entry is still a draft | none publicly | Draft does not appear until a reviewer approves it | planned |
+| E8 | Grounded answer | How do I link my commit to the issue? | S01 §3 passage | Answer cites [1], the citation opens S01 §3 on GitHub, every command in the answer appears in that passage, and it is labeled as AI-written | planned |
+| E9 | Not covered, answer | What is the university's grading policy for an unrelated course? | none | No model call; the chat shows the no-match message | planned |
 | E7 | Re-import | Import S01, import it again unchanged, then import a test copy with one section edited | Same S01 entries · no new drafts on the second import | Second import reports "no changes" and adds zero drafts; third import reports exactly one changed section and queues only that section's entries for review | planned |
 
 ## Owners and reviewers

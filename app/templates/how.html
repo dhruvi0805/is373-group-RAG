@@ -9,7 +9,7 @@
   <li><h2>Import a course source</h2><p>The app downloads a permitted source (so far, S01: the Linux, Vim, Git, Docker and Python survival guide) and splits it into sections. Each section keeps its link and a fingerprint of its text, so a re-import skips anything unchanged and flags anything that changed.</p></li>
   <li><h2>AI drafts entries</h2><p>For each section, a language model (Groq) writes command or glossary entries using only that section's text. Drafts are private.</p></li>
   <li><h2>A teammate reviews</h2><p>A signed-in reviewer reads each draft next to the passage it came from, then approves it (with any edits) or rejects it. Wrong or unsupported drafts never get published.</p></li>
-  <li><h2>Students ask in their own words</h2><p>The chat replies only with approved entries, never with new AI-written text, and each entry links to its source and names who reviewed it. Students can search by meaning or by exact words, and the comparison page shows both side by side.</p></li>
+  <li><h2>Students ask in their own words</h2><p>The chat finds the closest passages in the class material (vector search) and a language model answers using only those passages, citing each one. That answer is labeled as AI-written and not reviewed. Under it, the chat shows any approved entries that match, with who reviewed them. If no passage is close enough, there is no model call and the chat says so instead of guessing.</p></li>
 </ol>
 <div class="prose">
   <h2>What it won't do</h2>

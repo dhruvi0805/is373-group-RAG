@@ -71,3 +71,13 @@ def approved_entries(connection: sqlite3.Connection):
         WHERE e.status = 'approved'
         ORDER BY e.kind, e.title
         """).fetchall()
+
+
+def all_sections(connection: sqlite3.Connection):
+    """Every imported passage with its source, for grounded answers (#22)."""
+    return connection.execute("""
+        SELECT s.id, s.source_id, s.heading, s.anchor_url, s.body,
+               src.title AS source_title
+        FROM sections s JOIN sources src ON src.id = s.source_id
+        ORDER BY s.id
+        """).fetchall()

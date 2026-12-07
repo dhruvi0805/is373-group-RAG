@@ -73,7 +73,7 @@
     var pending = document.createElement("div");
     pending.className = "turn"; pending.setAttribute("data-turn", "");
     var p = document.createElement("p"); p.className = "q"; p.textContent = q;
-    var w = document.createElement("p"); w.className = "found"; w.textContent = "Looking through the reviewed entries…";
+    var w = document.createElement("p"); w.className = "found"; w.textContent = "Reading the class material…";
     pending.appendChild(p); pending.appendChild(w);
     thread.appendChild(pending);
     pending.scrollIntoView({ block: "end", behavior: "smooth" });
@@ -97,6 +97,12 @@
   });
 
   document.addEventListener("click", function (e) {
+    var chip = e.target.closest("[data-cite]");
+    if (chip) {
+      var card = chip.closest("[data-turn]").querySelector('[data-src="' + chip.getAttribute("data-cite") + '"]');
+      if (card) show(card);
+      return;
+    }
     var starter = e.target.closest("[data-ask]");
     if (starter) { e.preventDefault(); ask(starter.getAttribute("data-ask")); return; }
     var mode = e.target.closest("[data-mode]");

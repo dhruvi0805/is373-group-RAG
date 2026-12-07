@@ -13,7 +13,7 @@ This repository is our one shared record for Plan, Build, Checked Release and Im
 | Issue | Slice | Owner | Status |
 | --- | --- | --- | --- |
 | [#4](https://github.com/mcbridgeee/is373-group-course-reference/issues/4) | App skeleton, tests, CI | Bridget | merged ([#10](https://github.com/mcbridgeee/is373-group-course-reference/pull/10)), checked in CI |
-| [#5](https://github.com/mcbridgeee/is373-group-course-reference/issues/5) | Import S01, skip unchanged re-imports | Ann | planned |
+| [#5](https://github.com/mcbridgeee/is373-group-course-reference/issues/5) | Import S02–S05 (several files per source), skip unchanged re-imports | Ann | checked locally: all 5 sources, 68 sections; second import 0 added, 0 changed |
 | [#6](https://github.com/mcbridgeee/is373-group-course-reference/issues/6) | AI drafting | Dhruvi | planned |
 | [#7](https://github.com/mcbridgeee/is373-group-course-reference/issues/7) | Review queue | Bridget | checked locally and in CI |
 | [#8](https://github.com/mcbridgeee/is373-group-course-reference/issues/8) | Reference page and search | Bridget | checked locally and in CI |
@@ -28,6 +28,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 python -m pytest -q
 python -m app.manage add-reviewer YOURNAME           # asks for a password
+python -m app.manage import all                      # import (or re-import) S01 to S05
 python -m app.manage import S01                      # run twice: second says "no changes"
 python -m app.manage draft                           # needs GROQ_API_KEY in your environment
 uvicorn app.main:create_app --factory --reload   # http://127.0.0.1:8000, reviewers sign in at /login

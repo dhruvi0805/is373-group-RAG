@@ -2,6 +2,7 @@
 
 python -m app.manage add-reviewer NAME   add or reset a reviewer
 python -m app.manage import S01          import (or re-import) a source
+python -m app.manage import all          import (or re-import) every source
 python -m app.manage draft               AI-draft entries for new sections
 """
 
@@ -42,22 +43,24 @@ def main(argv):
 def run_import(source_id):
     from app import importer
 
-    if source_id not in importer.SOURCES:
-        print(f"Unknown source. Known: {', '.join(importer.SOURCES)}")
+    wanted = list(importer.SOURCES) if source_id == "all" else [source_id]
+    if any(item not in importer.SOURCES for item in wanted):
+        print(f"Unknown source. Known: {', '.join(importer.SOURCES)} or all")
         return 1
     settings = Settings.load()
     db.initialize(settings.database)
-    with db.connect(settings.database) as connection:
-        report = importer.import_source(connection, source_id)
-    if not report["added"] and not report["changed"]:
-        print(f"{source_id}: no changes ({report['unchanged']} sections unchanged).")
-    else:
-        print(
-            f"{source_id}: {len(report['added'])} added, "
-            f"{len(report['changed'])} changed, {report['unchanged']} unchanged."
-        )
-        for heading in report["changed"]:
-            print(f"  changed, sent back to review: {heading}")
+    for item in wanted:
+        with db.connect(settings.database) as connection:
+            report = importer.import_source(connection, item)
+        if not report["added"] and not report["changed"]:
+            print(f"{item}: no changes ({report['unchanged']} sections unchanged).")
+        else:
+            print(
+                f"{item}: {len(report['added'])} added, "
+                f"{len(report['changed'])} changed, {report['unchanged']} unchanged."
+            )
+            for heading in report["changed"]:
+                print(f"  changed, sent back to review: {heading}")
     return 0
 
 

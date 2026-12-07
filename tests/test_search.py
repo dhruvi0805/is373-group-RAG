@@ -146,6 +146,6 @@ def test_chat_empty_and_long_questions_get_a_message(tmp_path):
 
 def test_home_is_the_chat_and_works_without_javascript(tmp_path):
     c = client(tmp_path)
-    assert "Ask the class material" in c.get("/").text
+    assert "Stuck on a command or a term from class?" in c.get("/").text
     page = c.get("/", params={"q": "save my changes with a message"}).text
     assert "git commit -m" in page and "data-turn" in page

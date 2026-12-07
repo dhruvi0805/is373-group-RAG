@@ -56,9 +56,9 @@ def test_how_it_works_and_styles_load(tmp_path):
     client, _ = make_client(tmp_path)
     assert "How an entry gets here" in client.get("/how-it-works").text
     css = client.get("/static/site.css")
-    assert css.status_code == 200 and "Plex Sans" in css.text
+    assert css.status_code == 200 and "Source Serif" in css.text
     assert (
-        client.get("/static/fonts/ibm-plex-sans-latin-400-normal.woff2").status_code
+        client.get("/static/fonts/source-sans-3-latin-400-normal.woff2").status_code
         == 200
     )
     assert client.get("/static/chat.js").status_code == 200

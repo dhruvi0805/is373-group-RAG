@@ -69,7 +69,7 @@
     q = (q || "").trim();
     if (!q) return;
     if (hello) hello.hidden = true;
-    if (!thread.querySelector("[data-turn]")) title.textContent = q;
+    if (!thread.querySelector("[data-turn]")) title.textContent = "/ " + q;
     var pending = document.createElement("div");
     pending.className = "turn"; pending.setAttribute("data-turn", "");
     var p = document.createElement("p"); p.className = "q"; p.textContent = q;
@@ -111,7 +111,7 @@
       try { sessionStorage.removeItem(KEY); } catch (err) {}
       thread.querySelectorAll("[data-turn]").forEach(function (t) { t.remove(); });
       if (hello) hello.hidden = false;
-      title.textContent = "Ask the class material";
+      title.textContent = "/ the IS373 cheat sheet, checked by students";
       box.focus();
       return;
     }
@@ -130,7 +130,7 @@
     thread.insertAdjacentHTML("beforeend", saved);
     if (hello) hello.hidden = true;
     var firstQ = thread.querySelector("[data-turn] .q");
-    if (firstQ) title.textContent = firstQ.textContent;
+    if (firstQ) title.textContent = "/ " + firstQ.textContent;
   }
   var firstCard = thread.querySelector("[data-entry]");
   if (firstCard) show(firstCard);

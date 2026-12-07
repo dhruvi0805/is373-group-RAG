@@ -8,10 +8,15 @@
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 </head>
 <body class="{% block body_class %}{% endblock %}">
+<header class="top">
+  <a class="name" href="/">Cheetsheet</a>
+  <span class="crumb" data-title>{% block crumb %}/ the IS373 cheat sheet, checked by students{% endblock %}</span>
+  <a class="top-btn" href="/how-it-works" {% if page == 'how' %}aria-current="page"{% endif %}>How entries are checked</a>
+</header>
 <div class="shell">
-  <aside class="side" aria-label="Site">
-    <a class="logo" href="/" aria-label="Cheetsheet home"><span class="c" aria-hidden="true">C</span><span class="s" aria-hidden="true">S</span><span class="h" aria-hidden="true">heet</span></a>
-    <p class="tagline">The IS373 cheat sheet, checked by students</p>
+  <aside class="side box" aria-label="Site">
+    <p class="box-h">Your study</p>
+    <div class="side-in">
     <a class="new" href="/" data-new>＋ New question</a>
     <div class="recent" data-recent hidden>
       <p class="side-h">Recent</p>
@@ -21,7 +26,7 @@
       <p class="side-h">Browse</p>
       <a href="/browse#commands" {% if page == 'browse' %}aria-current="page"{% endif %}>Commands{% if counts %}<span>{{ counts.commands }}</span>{% endif %}</a>
       <a href="/browse#glossary">Glossary{% if counts %}<span>{{ counts.terms }}</span>{% endif %}</a>
-      <a href="/how-it-works" {% if page == 'how' %}aria-current="page"{% endif %}>How entries are checked</a>
+      <a href="/search" {% if page == 'compare' %}aria-current="page"{% endif %}>Meaning vs. exact words</a>
       <p class="side-h">Team</p>
       {% if reviewer %}
         <a href="/review" {% if page == 'review' %}aria-current="page"{% endif %}>Review queue</a>
@@ -31,8 +36,9 @@
       {% endif %}
     </nav>
     <p class="side-foot">IS373-001, Fall 2026 group project by Bridget McTiernan, Ann Carlos and Dhruvi Malusare. <a href="https://github.com/mcbridgeee/is373-group-course-reference">Code and record</a></p>
+    </div>
   </aside>
-  {% block shell %}<main class="page">{% block main %}{% endblock %}</main>{% endblock %}
+  {% block shell %}<main class="page box">{% block main %}{% endblock %}</main>{% endblock %}
 </div>
 <script>
   document.addEventListener("click", function (event) {

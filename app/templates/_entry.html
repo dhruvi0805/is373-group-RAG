@@ -1,6 +1,6 @@
 {% macro entry_card(entry, best=False) %}
 <article class="card" tabindex="0" data-entry aria-label="{{ entry.kind }} {{ entry.title }}, show its source">
-  <div class="card-top"><span class="kind">{{ 'Command' if entry.kind == 'command' else 'Term' }}</span>{% if best %}<span class="best">best match</span>{% endif %}</div>
+  <div class="card-top"><span class="kind">{{ 'Command' if entry.kind == 'command' else 'Term' }}</span>{% if best %}<span class="best">Best match</span>{% endif %}<a class="cite" href="{{ entry.anchor_url }}">{{ entry.source_id }} · {{ entry.heading }}</a></div>
   {% if entry.kind == 'command' %}
   <div class="cmd"><code>{{ entry.title }}</code><button class="copy" type="button" data-copy="{{ entry.title }}" aria-label="Copy {{ entry.title }}">Copy</button></div>
   <dl class="facts"><dt>What</dt><dd>{{ entry.what }}</dd>{% if entry.why %}<dt>Why</dt><dd>{{ entry.why }}</dd>{% endif %}</dl>
@@ -8,14 +8,10 @@
   <h3 class="term">{{ entry.title }}</h3>
   <dl class="facts"><dt>Means</dt><dd>{{ entry.what }}</dd>{% if entry.related %}<dt>Related</dt><dd class="related">{% for r in entry.related.split(',') if r.strip() %}<span>{{ r.strip() }}</span>{% endfor %}</dd>{% endif %}</dl>
   {% endif %}
-  <div class="card-foot">
-    <a href="{{ entry.anchor_url }}">{{ entry.source_id }} · {{ entry.heading }}</a>
-    {% if entry.reviewed_by %}<span class="ok">✓ Reviewed by {{ entry.reviewed_by | person }}{% if entry.reviewed_at | day %}, {{ entry.reviewed_at | day }}{% endif %}</span>{% else %}<span class="ok">✓ Reviewed</span>{% endif %}
-  </div>
+  <p class="card-foot">✓ {% if entry.reviewed_by %}Reviewed by {{ entry.reviewed_by | person }} against {{ entry.source_id }}{% if entry.reviewed_at | day %} on {{ entry.reviewed_at | day }}{% endif %}{% else %}Reviewed against {{ entry.source_id }}{% endif %}</p>
   <template data-source>
-    <p class="panel-l">Source for the selected entry</p>
-    <h2>{{ entry.heading }}</h2>
     <p class="panel-l">{{ entry.source_id }} · {{ entry.source_title }}</p>
+    <h2>{{ entry.heading }}</h2>
     <div class="panel-pass" data-mark="{{ entry.title }}">{{ entry.section_body | passage }}</div>
     <dl class="panel-facts"><dt>Entry</dt><dd>Drafted by AI, approved by {{ entry.reviewed_by | person or 'a teammate' }}</dd><dt>Checked</dt><dd>Against this passage{% if entry.reviewed_at | day %}, {{ entry.reviewed_at | day }}{% endif %}</dd></dl>
     <a class="panel-link" href="{{ entry.anchor_url }}">Open the original ↗</a>

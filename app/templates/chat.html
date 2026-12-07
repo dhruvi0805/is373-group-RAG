@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block body_class %}is-chat{% endblock %}
+{% block crumb %}{% if turns %}/ {{ turns[0].q }}{% else %}/ the IS373 cheat sheet, checked by students{% endif %}{% endblock %}
 {% block shell %}
-<main class="chat" aria-label="Ask Cheetsheet">
-  <div class="chat-head">
-    <h1 data-title>{% if turns %}{{ turns[0].q }}{% else %}Ask the class material{% endif %}</h1>
+<main class="chat box" aria-label="Ask Cheetsheet">
+  <div class="box-h">
+    <h1>Ask</h1>
     <div class="mode" role="group" aria-label="Search by">
       <span class="mode-l">Search by</span>
       <a href="?mode=meaning" data-mode="meaning" {% if mode == 'meaning' %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}>meaning</a>
@@ -30,9 +31,9 @@
     <button class="send" aria-label="Send">↑</button>
   </form>
 </main>
-<aside class="panel" data-panel aria-label="Source" aria-live="polite">
-  <div data-panel-body>
-    <p class="panel-l">Source</p>
+<aside class="panel box" data-panel aria-label="Source" aria-live="polite">
+  <p class="box-h">Source</p>
+  <div class="panel-in" data-panel-body>
     <p class="panel-empty">Pick an entry to see the passage it came from and who checked it.</p>
   </div>
 </aside>

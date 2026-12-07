@@ -29,6 +29,8 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 python -m app.manage add-reviewer YOURNAME           # asks for a password
 python -m app.manage import all                      # import (or re-import) S01 to S05
+python -m app.manage embed                           # embed new or changed sections (sqlite-vec)
+python -m app.manage retrieve "How do I create a Git branch?"   # closest sections
 python -m app.manage import S01                      # run twice: second says "no changes"
 python -m app.manage draft                           # needs GROQ_API_KEY in your environment
 uvicorn app.main:create_app --factory --reload   # http://127.0.0.1:8000, reviewers sign in at /login

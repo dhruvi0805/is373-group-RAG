@@ -53,7 +53,17 @@ def connect(path: Path) -> sqlite3.Connection:
     connection = sqlite3.connect(path)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
+    _load_vectors(connection)
     return connection
+
+
+def _load_vectors(connection: sqlite3.Connection) -> None:
+    """Load sqlite-vec, which stores and searches section embeddings (#5)."""
+    import sqlite_vec
+
+    connection.enable_load_extension(True)
+    sqlite_vec.load(connection)
+    connection.enable_load_extension(False)
 
 
 def initialize(path: Path) -> None:

@@ -1,13 +1,27 @@
-{% from "_entry.html" import entry_card %}
+{% from "_entry.html" import entry_card, passage_card %}
 <div class="turn" data-turn>
   <p class="q">{{ turn.q }}</p>
   {% if turn.problem %}
   <div class="none" role="alert"><b>{{ turn.problem }}</b></div>
-  {% elif turn.results %}
-  <p class="found"><b>{{ turn.results|length }} reviewed {{ 'entry' if turn.results|length == 1 else 'entries' }}</b> {{ 'matches' if turn.results|length == 1 else 'match' }} your question{{ ' by meaning' if turn.mode == 'meaning' else ' by exact words' }}. Each one was checked by a teammate against the class source.</p>
-  {% for entry in turn.results %}{{ entry_card(entry, loop.first) }}{% endfor %}
-  <p class="turn-foot"><a href="/search?q={{ turn.q | urlencode }}">Compare meaning and exact-word results</a></p>
   {% else %}
-  <div class="none" role="status"><b>{{ no_match }}.</b><span>Nothing approved so far covers "{{ turn.q }}". Cheetsheet only answers from the class material it was built from, so it won't guess.{% if turn.mode == 'meaning' %} You can also try exact words.{% endif %}</span></div>
+  {% set ans = turn.answer %}
+  {% if ans and (ans.html or ans.error) %}
+  <section class="answer" aria-label="Answer">
+    <p class="by"><span>Answered from {{ turn.passages|length }} {{ 'passage' if turn.passages|length == 1 else 'passages' }} of the class material</span><span class="ai">Written by AI, not reviewed</span></p>
+    {% if ans.html %}<div class="ans">{{ ans.html }}</div>{% else %}<div class="none" role="status"><b>{{ ans.error }}</b></div>{% endif %}
+    <div class="sources">
+      <p class="sub-h">Sources</p>
+      {% for p in turn.passages %}{{ passage_card(p, loop.index) }}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  {% if turn.results %}
+  {% if ans and (ans.html or ans.error) %}<p class="sub-h">Reviewed entries</p>{% endif %}
+  <p class="found"><b>{{ turn.results|length }} reviewed {{ 'entry' if turn.results|length == 1 else 'entries' }}</b> {{ 'matches' if turn.results|length == 1 else 'match' }} your question{{ ' by meaning' if turn.mode == 'meaning' else ' by exact words' }}. Each one was checked by a teammate against the class source.</p>
+  {% for entry in turn.results %}{{ entry_card(entry, loop.first and not (ans and ans.html)) }}{% endfor %}
+  <p class="turn-foot"><a href="/search?q={{ turn.q | urlencode }}">Compare meaning and exact-word results</a></p>
+  {% elif not (ans and (ans.html or ans.error)) %}
+  <div class="none" role="status"><b>{{ no_match }}.</b><span>Nothing in the class material covers "{{ turn.q }}". Cheetsheet only answers from the course sources it was built from, so it won't guess.{% if turn.mode == 'meaning' %} You can also try exact words.{% endif %}</span></div>
+  {% endif %}
   {% endif %}
 </div>

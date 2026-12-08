@@ -35,3 +35,18 @@
   <p class="source">From <a href="{{ entry.anchor_url }}">{{ entry.source_id }} · {{ entry.heading }}</a></p>
 </li>
 {% endmacro %}
+
+{% macro passage_card(p, n) %}
+<article class="src-card" tabindex="0" data-entry data-src="{{ n }}" aria-label="Source {{ n }}: {{ p.heading }}, show the passage">
+  <b class="src-n">{{ n }}</b>
+  <span class="src-t"><span class="src-id">{{ p.source_id }}</span> {{ p.heading }}</span>
+  <a class="src-open" href="{{ p.anchor_url }}" aria-label="Open {{ p.heading }} on GitHub">↗</a>
+  <template data-source>
+    <p class="panel-l">Source {{ n }} · {{ p.source_id }} · {{ p.source_title }}</p>
+    <h2>{{ p.heading }}</h2>
+    <div class="panel-pass" data-mark="">{{ p.body | passage }}</div>
+    <dl class="panel-facts"><dt>This answer</dt><dd>Written by AI from this passage, not reviewed</dd><dt>Source text</dt><dd>As imported from GitHub</dd></dl>
+    <a class="panel-link" href="{{ p.anchor_url }}">Open the original on GitHub ↗</a>
+  </template>
+</article>
+{% endmacro %}

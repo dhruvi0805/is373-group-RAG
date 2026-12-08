@@ -141,6 +141,27 @@ button { font: inherit; }
 .send { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--acc); color: #fff; cursor: pointer; flex: none; font-weight: 600; }
 .send:hover { background: var(--acc-dark); }
 
+/* Grounded answer (#22): AI text cited to passages, labeled not reviewed */
+.answer { display: grid; gap: 14px; }
+.by { font-size: 13.5px; color: var(--soft); border-bottom: 1px solid var(--line); padding-bottom: 12px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.by .ai::before { content: "● "; color: #b07d1a; }
+.ans { font: 400 17.5px/1.7 var(--serif); display: grid; gap: 14px; }
+.ans code { font: 400 .82em var(--mono); background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+.ans pre { margin: 0; background: var(--tint); border: 1px solid var(--line); border-radius: 10px; padding: 11px 14px; overflow-x: auto; }
+.ans pre code { background: none; padding: 0; font: 500 14px/1.5 var(--mono); }
+.cite-n { font: 600 11px var(--sans); color: var(--acc); background: var(--acc-soft); border: 0; border-radius: 4px; padding: 1px 6px; margin-left: 3px; cursor: pointer; vertical-align: 2px; }
+.cite-n:hover { background: var(--acc); color: #fff; }
+.sub-h { font-size: 13px; font-weight: 600; color: var(--soft); }
+.sources { display: grid; gap: 6px; }
+.src-card { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; font-size: 14.5px; cursor: pointer; background: #fff; }
+.src-card:hover { border-color: var(--line-2); }
+.src-card.is-on { border-color: #9fb4ce; box-shadow: 0 0 0 1px #9fb4ce; }
+.src-n { font: 600 11.5px var(--sans); color: #fff; background: var(--acc); border-radius: 4px; padding: 0 6px; flex: none; }
+.src-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.src-id { font: 500 12px var(--mono); color: var(--acc); margin-right: 4px; }
+.src-open { text-decoration: none; color: var(--soft); flex: none; padding: 0 4px; }
+.src-open:hover { color: var(--acc); }
+
 /* Source panel */
 .panel { display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
 .panel-in { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }

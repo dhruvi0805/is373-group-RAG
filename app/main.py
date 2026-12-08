@@ -10,7 +10,7 @@ from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from app import auth, db, search
+from app import answer as answers, auth, db, search
 from app.review import add_review_routes
 from app.settings import Settings
 
@@ -43,8 +43,11 @@ TEMPLATES.env.filters["day"] = day
 TEMPLATES.env.filters["person"] = person
 
 
-def create_app(settings: Settings | None = None, embedder=None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, embedder=None, answerer=None
+) -> FastAPI:
     settings = settings or Settings.load()
+    answerer = answerer or answers.default_answerer()
     if settings.host not in ("localhost", "testserver") and (
         settings.secret == "local-only-secret"
     ):
@@ -85,20 +88,45 @@ def create_app(settings: Settings | None = None, embedder=None) -> FastAPI:
             "terms": sum(1 for e in entries if e["kind"] == "term"),
         }
 
-    def reply(query, mode, entries):
-        """One chat turn: approved entries only, never AI-written text (plan, approach B)."""
+    def vector_index():
         nonlocal index
-        turn = {"q": query, "mode": mode, "problem": None, "results": []}
+        if index is None:
+            index = search.VectorIndex(embedder or search.default_embedder())
+        return index
+
+    def reply(query, mode, entries):
+        """One chat turn.
+
+        With Groq set up: an AI answer written only from the top source passages,
+        cited and labeled as not reviewed (#22). Always: the reviewed entries that
+        match, with who checked them (plan, approach B).
+        """
+        turn = {
+            "q": query,
+            "mode": mode,
+            "problem": None,
+            "results": [],
+            "passages": [],
+            "answer": None,
+        }
         if not query:
             turn["problem"] = "Type a command or a question to search."
-        elif len(query) > search.MAX_QUERY:
+            return turn
+        if len(query) > search.MAX_QUERY:
             turn["problem"] = "That question is too long. Try a shorter one."
-        elif mode == "words":
+            return turn
+        if mode == "words":
             turn["results"] = search.keyword_search(entries, query)
         else:
-            if index is None:
-                index = search.VectorIndex(embedder or search.default_embedder())
-            turn["results"] = index.search(entries, query)
+            turn["results"] = vector_index().search(entries, query)
+        if answerer:
+            with db.connect(settings.database) as connection:
+                sections = db.all_sections(connection)
+            passages = answers.retrieve(sections, query, mode, vector_index())
+            result = answers.answer(query, passages, answerer)
+            turn["answer"] = result
+            if result["covered"]:
+                turn["passages"] = passages
         return turn
 
     def mode_of(value):
@@ -153,7 +181,6 @@ def create_app(settings: Settings | None = None, embedder=None) -> FastAPI:
     @app.get("/search")
     def search_page(request: Request, q: str = ""):
         """Both rankings side by side: the plan's keyword vs. vector comparison (E1, E2, E5)."""
-        nonlocal index
         query = q.strip()
         context = {
             "q": query,
@@ -169,10 +196,8 @@ def create_app(settings: Settings | None = None, embedder=None) -> FastAPI:
             context["problem"] = "That search is too long. Try a shorter question."
         else:
             entries = approved()
-            if index is None:
-                index = search.VectorIndex(embedder or search.default_embedder())
             context["keyword"] = search.keyword_search(entries, query)
-            context["vector"] = index.search(entries, query)
+            context["vector"] = vector_index().search(entries, query)
         context["no_match"] = search.NO_MATCH
         status = 400 if context["problem"] else 200
         return TEMPLATES.TemplateResponse(

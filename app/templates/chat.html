@@ -3,10 +3,10 @@
 {% block crumb %}{% if turns %}/ {{ turns[0].q }}{% else %}/ the IS373 cheat sheet, checked by students{% endif %}{% endblock %}
 {% block shell %}
 <main class="chat box" aria-label="Ask Cheetsheet">
-  <div class="thread" data-thread aria-live="polite">
-    <div class="hello" data-hello {% if turns %}hidden{% endif %}>
+  <section class="chat-hero" aria-labelledby="chat-title">
+    <div class="hello">
       {{ robot("welcome-robot", "hero-robot", 104, 80, idle=True) }}
-      <h1>Your code cheat sheet.</h1>
+      <h1 id="chat-title">Your code cheat sheet.</h1>
       <p>Ask an IS373 question and explore answers, reviewed entries, and the course sources behind them.</p>
       <ul class="starters">
         <li><button type="button" data-ask="how do I save my changes with a message">How do I save my changes with a message?</button></li>
@@ -14,10 +14,9 @@
         <li><button type="button" data-ask="what happens if two of us edit the same file">What happens if two of us edit the same file?</button></li>
       </ul>
     </div>
-    {% for turn in turns %}{% include "_turn.html" %}{% endfor %}
-  </div>
+  <div class="composer-slot">
   <div class="composer-area">
-    <form class="composer" method="get" action="/" data-composer>
+    <form class="composer" method="get" action="/#conversation" data-composer>
       <label class="visually-hidden" for="q">Ask a question</label>
       <textarea id="q" name="q" rows="1" maxlength="200" placeholder="Ask an IS373 question…" required></textarea>
       <input type="hidden" name="mode" value="{{ mode }}" data-mode-input>
@@ -32,12 +31,17 @@
       <span class="hint">Enter to send</span>
     </div>
   </div>
-</main>
-<aside class="panel box" data-panel aria-label="Source" aria-live="polite">
-  <p class="box-h">Sources</p>
-  <div class="panel-in" data-panel-body>
-    <p class="panel-empty">Pick an entry to see the passage it came from and who checked it.</p>
   </div>
-</aside>
+  </section>
+  <section class="conversation" id="conversation" aria-label="Conversation" data-conversation {% if not turns %}hidden{% endif %}>
+    <div class="thread" data-thread aria-live="polite">
+      {% for turn in turns %}{% include "_turn.html" %}{% endfor %}
+    </div>
+    <aside class="panel box" data-panel aria-label="Source" aria-live="polite">
+      <p class="box-h">Sources</p>
+      <div class="panel-in" data-panel-body></div>
+    </aside>
+  </section>
+</main>
 {% endblock %}
 {% block scripts %}<script src="/static/chat.js?v={{ v }}" defer></script>{% endblock %}

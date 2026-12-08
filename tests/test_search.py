@@ -148,6 +148,6 @@ def test_home_is_the_chat_and_works_without_javascript(tmp_path):
     c = client(tmp_path)
     home = c.get("/").text
     assert "Your code cheat sheet." in home
-    assert 'method="get" action="/" data-composer' in home
+    assert 'method="get" action="/#conversation" data-composer' in home
     page = c.get("/", params={"q": "save my changes with a message"}).text
     assert "git commit -m" in page and "data-turn" in page

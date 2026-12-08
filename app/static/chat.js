@@ -1,16 +1,35 @@
-/* Cheetsheet chat: Enter sends, follow-ups stay in the thread, and clicking an
-   entry shows its source. Replies come from /ask and are approved entries only. */
+/* Cheetsheet chat: Enter sends, follow-ups stay in the thread, and replies
+   and their sources come from /ask. */
 (function () {
   var thread = document.querySelector("[data-thread]");
   var form = document.querySelector("[data-composer]");
   var box = form.querySelector("textarea");
   var modeInput = form.querySelector("[data-mode-input]");
-  var hello = document.querySelector("[data-hello]");
+  var conversation = document.querySelector("[data-conversation]");
   var title = document.querySelector("[data-title]");
   var panel = document.querySelector("[data-panel-body]");
   var recent = document.querySelector("[data-recent]");
   var drawer = document.querySelector("[data-drawer]");
   var KEY = "cheetsheet-thread", RECENT = "cheetsheet-recent";
+
+  function scrollToTurn(turn) {
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    turn.scrollIntoView({ block: "start", behavior: reducedMotion ? "instant" : "smooth" });
+  }
+
+  function startNewChat() {
+    try { sessionStorage.removeItem(KEY); } catch (err) {}
+    thread.replaceChildren();
+    panel.replaceChildren();
+    conversation.hidden = true;
+    document.body.classList.remove("panel-open");
+    if (drawer.open) drawer.close();
+    if (location.search || location.hash) history.replaceState(null, "", "/");
+    box.value = "";
+    title.textContent = "/ the IS373 cheat sheet, checked by students";
+    window.scrollTo(0, 0);
+    box.focus({ preventScroll: true });
+  }
 
   function save() {
     var turns = thread.querySelectorAll("[data-turn]:not([data-transient])");
@@ -69,7 +88,6 @@
   function ask(q) {
     q = (q || "").trim();
     if (!q) return;
-    if (hello) hello.hidden = true;
     if (!thread.querySelector("[data-turn]")) title.textContent = "/ " + q;
     var pending = document.createElement("div");
     pending.className = "turn"; pending.setAttribute("data-turn", "");
@@ -78,7 +96,8 @@
     var w = document.createElement("p"); w.className = "found"; w.textContent = "Reading the class material…";
     pending.appendChild(p); pending.appendChild(w);
     thread.appendChild(pending);
-    pending.scrollIntoView({ block: "end", behavior: "smooth" });
+    conversation.hidden = false;
+    scrollToTurn(pending);
     var url = "/ask?q=" + encodeURIComponent(q) + "&mode=" + encodeURIComponent(modeInput.value);
     function loadReply() {
       pending.dataset.pending = "";
@@ -94,8 +113,7 @@
         if (!reply) throw new Error("Reply missing");
         pending.replaceWith(reply);
         var first = reply.querySelector("[data-entry]");
-        if (first) show(first);
-        reply.scrollIntoView({ block: "start", behavior: "smooth" });
+        if (first && reply === thread.lastElementChild) show(first);
         save(); remember(q);
       }).catch(function () {
         delete pending.dataset.pending;
@@ -139,15 +157,7 @@
     }
     if (e.target.closest("[data-new]") && location.pathname === "/") {
       e.preventDefault();
-      try { sessionStorage.removeItem(KEY); } catch (err) {}
-      thread.querySelectorAll("[data-turn]").forEach(function (t) { t.remove(); });
-      panel.replaceChildren();
-      document.body.classList.remove("panel-open");
-      if (drawer.open) drawer.close();
-      box.value = "";
-      if (hello) hello.hidden = false;
-      title.textContent = "/ the IS373 cheat sheet, checked by students";
-      box.focus();
+      startNewChat();
       return;
     }
     var card = e.target.closest("[data-entry]");
@@ -159,16 +169,18 @@
   });
 
   // Keep the conversation when the page reloads (same tab).
+  if (location.hash === "#new-chat") startNewChat();
   var saved = null;
   try { saved = sessionStorage.getItem(KEY); } catch (e) {}
   if (saved && !thread.querySelector("[data-turn]")) {
     thread.insertAdjacentHTML("beforeend", saved);
-    if (hello) hello.hidden = true;
+    conversation.hidden = false;
     var firstQ = thread.querySelector("[data-turn] .q");
     if (firstQ) title.textContent = "/ " + firstQ.textContent;
   }
   var firstCard = thread.querySelector("[data-entry]");
   if (firstCard) show(firstCard);
   try { drawRecent(JSON.parse(localStorage.getItem(RECENT) || "[]")); } catch (e) {}
-  box.focus();
+  if (!conversation.hidden) conversation.scrollIntoView({ block: "start", behavior: "instant" });
+  box.focus({ preventScroll: true });
 })();

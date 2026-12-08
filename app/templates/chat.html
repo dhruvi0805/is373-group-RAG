@@ -3,18 +3,11 @@
 {% block crumb %}{% if turns %}/ {{ turns[0].q }}{% else %}/ the IS373 cheat sheet, checked by students{% endif %}{% endblock %}
 {% block shell %}
 <main class="chat box" aria-label="Ask Cheetsheet">
-  <div class="box-h">
-    <h1>Ask</h1>
-    <div class="mode" role="group" aria-label="Search by">
-      <span class="mode-l">Search by</span>
-      <a href="?mode=meaning" data-mode="meaning" {% if mode == 'meaning' %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}>meaning</a>
-      <a href="?mode=words" data-mode="words" {% if mode == 'words' %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}>exact words</a>
-    </div>
-  </div>
   <div class="thread" data-thread aria-live="polite">
     <div class="hello" data-hello {% if turns %}hidden{% endif %}>
-      <h2>Stuck on a command or a term from class?</h2>
-      <p>Ask in your own words. Cheetsheet answers only from the class material and cites the passage behind each sentence. Entries a teammate checked are marked reviewed.</p>
+      <span class="code-logo hero-logo" aria-hidden="true">&lt;/&gt;</span>
+      <h1>Your code cheat sheet.</h1>
+      <p>Ask an IS373 question and explore answers, reviewed entries, and the course sources behind them.</p>
       <ul class="starters">
         <li><button type="button" data-ask="how do I save my changes with a message">How do I save my changes with a message?</button></li>
         <li><button type="button" data-ask="what is a pull request">What is a pull request?</button></li>
@@ -23,16 +16,25 @@
     </div>
     {% for turn in turns %}{% include "_turn.html" %}{% endfor %}
   </div>
-  <form class="composer" method="get" action="/" data-composer>
-    <label class="visually-hidden" for="q">Ask a question</label>
-    <textarea id="q" name="q" rows="1" maxlength="200" placeholder="Ask in your own words, like &quot;how do I undo my last commit?&quot;" required></textarea>
-    <input type="hidden" name="mode" value="{{ mode }}" data-mode-input>
-    <span class="hint">Enter to send</span>
-    <button class="send" aria-label="Send">↑</button>
-  </form>
+  <div class="composer-area">
+    <form class="composer" method="get" action="/" data-composer>
+      <label class="visually-hidden" for="q">Ask a question</label>
+      <textarea id="q" name="q" rows="1" maxlength="200" placeholder="Ask an IS373 question…" required></textarea>
+      <input type="hidden" name="mode" value="{{ mode }}" data-mode-input>
+      <button class="send" aria-label="Send">↑</button>
+    </form>
+    <div class="composer-options">
+      <div class="mode" role="group" aria-label="Search by">
+        <span class="mode-l">Search by</span>
+        <a href="?mode=meaning" data-mode="meaning" {% if mode == 'meaning' %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}>Meaning</a>
+        <a href="?mode=words" data-mode="words" {% if mode == 'words' %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}>Exact words</a>
+      </div>
+      <span class="hint">Enter to send</span>
+    </div>
+  </div>
 </main>
 <aside class="panel box" data-panel aria-label="Source" aria-live="polite">
-  <p class="box-h">Source</p>
+  <p class="box-h">Sources</p>
   <div class="panel-in" data-panel-body>
     <p class="panel-empty">Pick an entry to see the passage it came from and who checked it.</p>
   </div>

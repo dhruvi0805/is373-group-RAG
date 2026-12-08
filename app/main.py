@@ -50,7 +50,7 @@ def asset_version():
 
     static = Path(__file__).parent / "static"
     digest = hashlib.sha256()
-    for name in ("site.css", "chat.js"):
+    for name in ("site.css", "chat.js", "interface.js"):
         digest.update((static / name).read_bytes())
     return digest.hexdigest()[:10]
 

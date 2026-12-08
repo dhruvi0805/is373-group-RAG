@@ -7,19 +7,26 @@
   <link rel="stylesheet" href="/static/site.css?v={{ v }}">
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body class="{% block body_class %}{% endblock %}" data-theme="dark">
 <header class="top">
-  <a class="name" href="/">Cheetsheet</a>
-  <span class="crumb" data-title>{% block crumb %}/ the IS373 cheat sheet, checked by students{% endblock %}</span>
-  <a class="top-btn" href="/how-it-works" {% if page == 'how' %}aria-current="page"{% endif %}>How entries are checked</a>
+  <button class="icon-button" type="button" data-menu aria-label="Open navigation" aria-controls="site-navigation" aria-expanded="false" hidden>☰</button>
+  <a class="name" href="/"><span class="code-logo" aria-hidden="true">&lt;/&gt;</span> CheetSheet</a>
+  <span class="crumb visually-hidden" data-title>{% block crumb %}/ the IS373 cheat sheet, checked by students{% endblock %}</span>
+  <div class="top-actions">
+    <button class="icon-button" type="button" data-theme-toggle hidden></button>
+    <a class="top-btn" href="/" data-new>New chat</a>
+  </div>
 </header>
 <div class="shell">
-  <aside class="side box" aria-label="Site">
-    <p class="box-h">Your study</p>
+  <aside class="side box" id="site-navigation" aria-label="Site">
+    <div class="box-h drawer-head">
+      <a class="name" href="/"><span class="code-logo" aria-hidden="true">&lt;/&gt;</span> CheetSheet</a>
+      <button class="icon-button" type="button" data-menu-close aria-label="Close navigation" hidden>‹</button>
+    </div>
     <div class="side-in">
-    <a class="new" href="/" data-new>＋ New question</a>
+    <a class="new" href="/" data-new>＋ New conversation</a>
     <div class="recent" data-recent hidden>
-      <p class="side-h">Recent</p>
+      <p class="side-h">Recent questions</p>
       <ul></ul>
     </div>
     <nav aria-label="Main">
@@ -27,6 +34,7 @@
       <a href="/browse#commands" {% if page == 'browse' %}aria-current="page"{% endif %}>Commands{% if counts %}<span>{{ counts.commands }}</span>{% endif %}</a>
       <a href="/browse#glossary">Glossary{% if counts %}<span>{{ counts.terms }}</span>{% endif %}</a>
       <a href="/search" {% if page == 'compare' %}aria-current="page"{% endif %}>Meaning vs. exact words</a>
+      <a href="/how-it-works" {% if page == 'how' %}aria-current="page"{% endif %}>How entries are checked</a>
       <p class="side-h">Team</p>
       {% if reviewer %}
         <a href="/review" {% if page == 'review' %}aria-current="page"{% endif %}>Review queue</a>
@@ -40,14 +48,24 @@
   </aside>
   {% block shell %}<main class="page box">{% block main %}{% endblock %}</main>{% endblock %}
 </div>
+<dialog class="navigation-drawer" data-drawer aria-label="Site navigation"></dialog>
+<script src="/static/interface.js?v={{ v }}" defer></script>
 <script>
   document.addEventListener("click", function (event) {
     var button = event.target.closest("[data-copy]");
-    if (!button || !navigator.clipboard) return;
+    if (!button) return;
     event.stopPropagation();
-    navigator.clipboard.writeText(button.getAttribute("data-copy")).then(function () {
-      var label = button.textContent; button.textContent = "Copied";
-      setTimeout(function () { button.textContent = label; }, 1200);
+    if (button.disabled) return;
+    button.disabled = true;
+    var label = button.textContent;
+    (navigator.clipboard
+      ? navigator.clipboard.writeText(button.getAttribute("data-copy"))
+      : Promise.reject()).then(function () {
+      button.textContent = "Copied";
+    }, function () {
+      button.textContent = "Copy unavailable";
+    }).finally(function () {
+      setTimeout(function () { button.textContent = label; button.disabled = false; }, 1200);
     });
   }, true);
 </script>

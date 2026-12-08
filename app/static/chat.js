@@ -9,10 +9,11 @@
   var title = document.querySelector("[data-title]");
   var panel = document.querySelector("[data-panel-body]");
   var recent = document.querySelector("[data-recent]");
+  var drawer = document.querySelector("[data-drawer]");
   var KEY = "cheetsheet-thread", RECENT = "cheetsheet-recent";
 
   function save() {
-    var turns = thread.querySelectorAll("[data-turn]");
+    var turns = thread.querySelectorAll("[data-turn]:not([data-transient])");
     var html = Array.prototype.map.call(turns, function (t) { return t.outerHTML; }).join("");
     try { sessionStorage.setItem(KEY, html); } catch (e) {}
   }
@@ -72,23 +73,42 @@
     if (!thread.querySelector("[data-turn]")) title.textContent = "/ " + q;
     var pending = document.createElement("div");
     pending.className = "turn"; pending.setAttribute("data-turn", "");
+    pending.dataset.transient = "";
     var p = document.createElement("p"); p.className = "q"; p.textContent = q;
     var w = document.createElement("p"); w.className = "found"; w.textContent = "Reading the class material…";
     pending.appendChild(p); pending.appendChild(w);
     thread.appendChild(pending);
     pending.scrollIntoView({ block: "end", behavior: "smooth" });
     var url = "/ask?q=" + encodeURIComponent(q) + "&mode=" + encodeURIComponent(modeInput.value);
-    fetch(url).then(function (r) { return r.text(); }).then(function (html) {
-      pending.outerHTML = html;
-      var turns = thread.querySelectorAll("[data-turn]");
-      var last = turns[turns.length - 1];
-      var first = last.querySelector("[data-entry]");
-      if (first) show(first);
-      last.scrollIntoView({ block: "start", behavior: "smooth" });
-      save(); remember(q);
-    }).catch(function () {
-      w.textContent = "Couldn't reach Cheetsheet. Check your connection and try again.";
-    });
+    function loadReply() {
+      pending.dataset.pending = "";
+      w.textContent = "Looking through the reviewed entries…";
+      fetch(url).then(function (response) {
+        if (!response.ok && response.status !== 400) throw new Error("Request failed");
+        return response.text();
+      }).then(function (html) {
+        if (!pending.isConnected) return;
+        var fragment = document.createElement("template");
+        fragment.innerHTML = html;
+        var reply = fragment.content.querySelector("[data-turn]");
+        if (!reply) throw new Error("Reply missing");
+        pending.replaceWith(reply);
+        var first = reply.querySelector("[data-entry]");
+        if (first) show(first);
+        reply.scrollIntoView({ block: "start", behavior: "smooth" });
+        save(); remember(q);
+      }).catch(function () {
+        delete pending.dataset.pending;
+        w.textContent = "Cheetsheet couldn’t load this reply. ";
+        var retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "retry";
+        retry.textContent = "Try again";
+        retry.addEventListener("click", loadReply);
+        w.appendChild(retry);
+      });
+    }
+    loadReply();
   }
 
   form.addEventListener("submit", function (e) { e.preventDefault(); var q = box.value; box.value = ""; ask(q); });
@@ -104,7 +124,12 @@
       return;
     }
     var starter = e.target.closest("[data-ask]");
-    if (starter) { e.preventDefault(); ask(starter.getAttribute("data-ask")); return; }
+    if (starter) {
+      e.preventDefault();
+      if (drawer.open) drawer.close();
+      ask(starter.getAttribute("data-ask"));
+      return;
+    }
     var mode = e.target.closest("[data-mode]");
     if (mode) {
       e.preventDefault();
@@ -116,6 +141,10 @@
       e.preventDefault();
       try { sessionStorage.removeItem(KEY); } catch (err) {}
       thread.querySelectorAll("[data-turn]").forEach(function (t) { t.remove(); });
+      panel.replaceChildren();
+      document.body.classList.remove("panel-open");
+      if (drawer.open) drawer.close();
+      box.value = "";
       if (hello) hello.hidden = false;
       title.textContent = "/ the IS373 cheat sheet, checked by students";
       box.focus();

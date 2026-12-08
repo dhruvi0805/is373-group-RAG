@@ -43,6 +43,21 @@ TEMPLATES.env.filters["day"] = day
 TEMPLATES.env.filters["person"] = person
 
 
+def asset_version():
+    """Short hash of the CSS and JS, added to their URLs so a deploy is never
+    hidden behind a browser's cached copy of the old files."""
+    import hashlib
+
+    static = Path(__file__).parent / "static"
+    digest = hashlib.sha256()
+    for name in ("site.css", "chat.js"):
+        digest.update((static / name).read_bytes())
+    return digest.hexdigest()[:10]
+
+
+TEMPLATES.env.globals["v"] = asset_version()
+
+
 def create_app(
     settings: Settings | None = None, embedder=None, answerer=None
 ) -> FastAPI:

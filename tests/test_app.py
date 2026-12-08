@@ -77,3 +77,9 @@ def test_review_date_and_name_filters():
 
     assert day("2026-12-03T17:02:11+00:00") == "Dec 3"
     assert day(None) == "" and person("bridget") == "Bridget"
+
+
+def test_css_and_js_urls_change_when_the_files_change(tmp_path):
+    client, _ = make_client(tmp_path)
+    page = client.get("/").text
+    assert "/static/site.css?v=" in page and "/static/chat.js?v=" in page

@@ -1,5 +1,6 @@
-{% macro robot(identifier, css_class, width, height, idle=False) %}
-<svg class="{{ css_class }}" width="{{ width }}" height="{{ height }}" viewBox="0 0 220 170" aria-hidden="true" focusable="false">
+{% macro robot(identifier, css_class, width, height, idle=False, shared=False) %}
+<svg class="{{ css_class }}{% if idle %} robot-idle{% endif %}" width="{{ width }}" height="{{ height }}" viewBox="0 0 220 170" aria-hidden="true" focusable="false">
+  {% if not shared %}
   <defs>
     <linearGradient id="{{ identifier }}-glass" x2="0" y2="1">
       <stop stop-color="#202a47"/>
@@ -11,6 +12,7 @@
       <stop offset="1" stop-color="#879cff"/>
     </linearGradient>
   </defs>
+  {% endif %}
   <rect x="2" y="2" width="216" height="166" rx="55" fill="url(#{{ identifier }}-glass)" stroke="url(#{{ identifier }}-rim)" stroke-width="4"/>
   {% if idle %}
   <rect class="robot-orbit" x="2" y="2" width="216" height="166" rx="55" pathLength="100" fill="none" stroke="#c6d5ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="12 88"/>

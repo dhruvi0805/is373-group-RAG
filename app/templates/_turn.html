@@ -1,4 +1,5 @@
 {% from "_entry.html" import entry_card, passage_card %}
+{% from "_robot.html" import robot %}
 <div class="turn" data-turn>
   <p class="q">{{ turn.q }}</p>
   {% if turn.problem %}
@@ -7,7 +8,12 @@
   {% set ans = turn.answer %}
   {% if ans and (ans.html or ans.error) %}
   <section class="answer" aria-label="Answer">
+    {% if ans.html %}<div class="reply-heading">{% endif %}
     <p class="by"><span>Answered from {{ turn.passages|length }} {{ 'passage' if turn.passages|length == 1 else 'passages' }} of the class material</span><span class="ai">Written by AI, not reviewed</span></p>
+    {% if ans.html %}
+      {{ robot("header-robot", "reply-robot", 46, 36, idle=True, shared=True) }}
+    </div>
+    {% endif %}
     {% if ans.html %}<div class="ans">{{ ans.html }}</div>{% else %}<div class="none" role="status"><b>{{ ans.error }}</b></div>{% endif %}
     <div class="sources">
       <p class="sub-h">Sources</p>
@@ -17,7 +23,12 @@
   {% endif %}
   {% if turn.results %}
   {% if ans and (ans.html or ans.error) %}<p class="sub-h">Reviewed entries</p>{% endif %}
+  {% if not (ans and ans.html) %}<div class="reply-heading">{% endif %}
   <p class="found"><b>{{ turn.results|length }} reviewed {{ 'entry' if turn.results|length == 1 else 'entries' }}</b> {{ 'matches' if turn.results|length == 1 else 'match' }} your question{{ ' by meaning' if turn.mode == 'meaning' else ' by exact words' }}. Each one was checked by a teammate against the class source.</p>
+  {% if not (ans and ans.html) %}
+    {{ robot("header-robot", "reply-robot", 46, 36, idle=True, shared=True) }}
+  </div>
+  {% endif %}
   {% for entry in turn.results %}{{ entry_card(entry, loop.first and not (ans and ans.html)) }}{% endfor %}
   <p class="turn-foot"><a href="/search?q={{ turn.q | urlencode }}">Compare meaning and exact-word results</a></p>
   {% elif not (ans and (ans.html or ans.error)) %}

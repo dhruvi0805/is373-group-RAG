@@ -6,6 +6,8 @@
   var box = form.querySelector("textarea");
   var modeInput = form.querySelector("[data-mode-input]");
   var conversation = document.querySelector("[data-conversation]");
+  var jumpLatest = document.querySelector("[data-jump-latest]");
+  var composerArea = form.parentElement;
   var title = document.querySelector("[data-title]");
   var panel = document.querySelector("[data-panel-body]");
   var recent = document.querySelector("[data-recent]");
@@ -17,11 +19,35 @@
     turn.scrollIntoView({ block: "start", behavior: reducedMotion ? "instant" : "smooth" });
   }
 
+  function updateJumpButton() {
+    var latest = thread.lastElementChild;
+    jumpLatest.hidden = conversation.hidden || !latest ||
+      latest.getBoundingClientRect().bottom <= composerArea.getBoundingClientRect().top + 48;
+  }
+
+  jumpLatest.addEventListener("click", function () {
+    var latest = thread.lastElementChild;
+    if (!latest) return;
+    var message = latest.getBoundingClientRect();
+    var composerTop = composerArea.getBoundingClientRect().top;
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({
+      top: window.scrollY + Math.max(message.top - 80, message.bottom - composerTop + 12),
+      behavior: reducedMotion ? "instant" : "smooth"
+    });
+  });
+  window.addEventListener("scroll", updateJumpButton, { passive: true });
+  window.addEventListener("resize", updateJumpButton);
+  var chatResize = new ResizeObserver(updateJumpButton);
+  chatResize.observe(thread);
+  chatResize.observe(composerArea);
+
   function startNewChat() {
     try { sessionStorage.removeItem(KEY); } catch (err) {}
     thread.replaceChildren();
     panel.replaceChildren();
     conversation.hidden = true;
+    updateJumpButton();
     document.body.classList.remove("panel-open");
     if (drawer.open) drawer.close();
     if (location.search || location.hash) history.replaceState(null, "", "/");
@@ -182,5 +208,6 @@
   if (firstCard) show(firstCard);
   try { drawRecent(JSON.parse(localStorage.getItem(RECENT) || "[]")); } catch (e) {}
   if (!conversation.hidden) conversation.scrollIntoView({ block: "start", behavior: "instant" });
+  updateJumpButton();
   box.focus({ preventScroll: true });
 })();

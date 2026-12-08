@@ -59,7 +59,7 @@ TEMPLATES.env.globals["v"] = asset_version()
 
 
 def create_app(
-    settings: Settings | None = None, embedder=None, answerer=None
+    settings: Settings | None = None, embedder=None, answerer=None, warm=True
 ) -> FastAPI:
     settings = settings or Settings.load()
     answerer = answerer or answers.default_answerer()
@@ -109,6 +109,40 @@ def create_app(
             index = search.VectorIndex(embedder or search.default_embedder())
         return index
 
+    def stored_passages(query):
+        """Section vectors stored in SQLite (sqlite-vec, #24). Embedding is done
+        once per section and kept, so a question only embeds the question."""
+        from app import vectors
+
+        with db.connect(settings.database) as connection:
+            vectors.embed_sections(connection, vector_index().embed)
+            return vectors.retrieve(
+                connection, vector_index().embed, query, top=answers.TOP
+            )
+
+    def passages_for(query, mode):
+        if mode != "words":
+            try:
+                return stored_passages(query)
+            except Exception:  # sqlite-vec unavailable: embed in memory instead
+                pass
+        with db.connect(settings.database) as connection:
+            sections = db.all_sections(connection)
+        return answers.retrieve(sections, query, mode, vector_index())
+
+    def warm_up():
+        """Load the model and embed any new sections at startup, in the
+        background, so the first student question doesn't wait for it."""
+        try:
+            stored_passages("warm up")
+        except Exception:
+            pass
+
+    if answerer and warm:
+        import threading
+
+        threading.Thread(target=warm_up, daemon=True).start()
+
     def reply(query, mode, entries):
         """One chat turn.
 
@@ -135,9 +169,7 @@ def create_app(
         else:
             turn["results"] = vector_index().search(entries, query)
         if answerer:
-            with db.connect(settings.database) as connection:
-                sections = db.all_sections(connection)
-            passages = answers.retrieve(sections, query, mode, vector_index())
+            passages = passages_for(query, mode)
             result = answers.answer(query, passages, answerer)
             turn["answer"] = result
             if result["covered"]:

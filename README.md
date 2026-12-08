@@ -73,14 +73,4 @@ uvicorn app.main:create_app --factory --reload   # http://127.0.0.1:8000, review
 | --- | --- | --- | --- | --- | --- |
 | Nov 16 | Ann (teammate) | Reviewed story 5 and her import slice | Asked how a re-import knows content is the same and what it reports | Store a hash per section; skip unchanged sections, report changed ones and send only those back to review | [#1](https://github.com/mcbridgeee/is373-group-course-reference/issues/1) · story 5, E7 |
 | Nov 16 | Dhruvi (teammate) | Reviewed the evaluation set | Asked for a measurable pass rule and a defined no-match result | Compare keyword and vector rank with a top-three pass; E5 passes only with the no-match message and zero results | [#2](https://github.com/mcbridgeee/is373-group-course-reference/issues/2) · [9f30238](https://github.com/mcbridgeee/is373-group-course-reference/commit/9f30238de88284b7b16599323ece57084253b7e4) |
-| planned, Nov 17/19 workshop | outside peer (another team) | Follow the S01 source trace | not yet run | | [#3](https://github.com/mcbridgeee/is373-group-course-reference/issues/3) |
 
-## Review history
-
-| Stage | Due (Eastern) | All submitted |
-| --- | --- | --- |
-| Plan | Nov 17, 1 p.m. | |
-| Demo (Final Product) | Dec 8 or 10, in class | |
-| Build | Dec 11, 11:59 p.m. | |
-| Checked Release | Dec 11, 11:59 p.m. | |
-| Improve | Dec 11, 11:59 p.m. | |

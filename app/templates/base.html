@@ -39,7 +39,7 @@
         <a href="/browse#commands" {% if page == 'browse' %}aria-current="page"{% endif %}>Commands{% if counts %}<span>{{ counts.commands }}</span>{% endif %}</a>
         <a href="/browse#glossary">Glossary{% if counts %}<span>{{ counts.terms }}</span>{% endif %}</a>
         <a href="/search" {% if page == 'compare' %}aria-current="page"{% endif %}>Meaning vs. exact words</a>
-        <a href="/how-it-works" {% if page == 'how' %}aria-current="page"{% endif %}>How entries are checked</a>
+        <a href="/how-it-works" {% if page == 'how' %}aria-current="page"{% endif %}>Can I trust this?</a>
       </section>
       <p class="side-h">Team</p>
       {% if reviewer %}
@@ -49,7 +49,7 @@
         <a href="/login" {% if page == 'login' %}aria-current="page"{% endif %}>Reviewer sign-in</a>
       {% endif %}
     </nav>
-    <p class="side-foot">IS373-001, Fall 2026 group project by Bridget McTiernan, Ann Carlos and Dhruvi Malusare. <a href="https://github.com/mcbridgeee/is373-group-course-reference">Code and record</a></p>
+    <p class="side-foot">Made for IS373 (Fall 2026) by Ann Carlos, Bridget McTiernan and Dhruvi Malusare. <a href="https://github.com/mcbridgeee/is373-group-course-reference">Code and team record</a></p>
     </div>
   </aside>
   {% block shell %}<main class="page box">{% block main %}{% endblock %}</main>{% endblock %}

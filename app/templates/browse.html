@@ -4,12 +4,12 @@
 {% block main %}
 <div class="intro">
   <h1>Browse the cheat sheet</h1>
-  <p>Every command and term a teammate has approved, each linked to the class material it came from.</p>
+  <p>Commands and terms a teammate has checked against the course guides, each linked to the part of the guide it came from.</p>
 </div>
 {% if not commands and not terms %}
 <div class="empty">
-  <h2>No approved entries yet</h2>
-  <p>Drafts are waiting for a reviewer. Each one has to be checked against its source before it shows up here. <a href="/how-it-works">How entries get here</a></p>
+  <h2>Nothing checked yet</h2>
+  <p>Cards show up here once a teammate has compared them with the guide they came from. You can still ask questions in the chat. <a href="/how-it-works">How checking works</a></p>
 </div>
 {% endif %}
 {% if commands %}

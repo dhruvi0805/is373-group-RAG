@@ -1,4 +1,4 @@
-"""Source import: Bridget's first version (#14, S01); Ann added S02-S05 (#5).
+"""Source import: first version for S01 (#14); Ann added S02-S05 (#5).
 
 Fetch each source's Markdown files, split them into sections by heading, and store
 each section with a sha256 hash of its text. A section is identified by its link

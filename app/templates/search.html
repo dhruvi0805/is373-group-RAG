@@ -2,10 +2,10 @@
 {% from "_entry.html" import entry_item %}
 {% block title %}{{ q or 'Compare' }} · Cheetsheet{% endblock %}
 {% block main %}
-<div class="intro"><h1>Meaning vs. exact words</h1><p>The same question run through both searches, side by side. This is the comparison in our plan's evaluation set.</p></div>
+<div class="intro"><h1>Meaning vs. exact words</h1><p>Type a question to see what each kind of search finds. Meaning search catches questions worded differently from the guides, while exact-word search only finds cards that share your words.</p></div>
 <form class="search" method="get" action="/search" role="search">
   <label class="visually-hidden" for="q">Question</label>
-  <input id="q" name="q" value="{{ q or '' }}" maxlength="200" placeholder="Ask in your own words">
+  <input id="q" name="q" value="{{ q or '' }}" maxlength="200" placeholder="Ask anything from class">
   <button class="btn btn-primary">Compare</button>
 </form>
 {% if problem %}
@@ -19,12 +19,12 @@
 <div class="results">
   <section aria-labelledby="by-meaning">
     <h2 id="by-meaning">By meaning</h2>
-    <p class="method">Vector search: finds entries that mean the same thing, even in different words.</p>
+    <p class="method">Vector search: finds cards that mean the same thing, even in different words.</p>
     {% if vector %}<ol>{% for entry in vector %}{{ entry_item(entry) }}{% endfor %}</ol>{% else %}<p class="no-result">{{ no_match }}.</p>{% endif %}
   </section>
   <section aria-labelledby="by-words">
     <h2 id="by-words">By exact words</h2>
-    <p class="method">Keyword search: finds entries that share your words.</p>
+    <p class="method">Keyword search: finds cards that share your words.</p>
     {% if keyword %}<ol>{% for entry in keyword %}{{ entry_item(entry) }}{% endfor %}</ol>{% else %}<p class="no-result">{{ no_match }}.</p>{% endif %}
   </section>
 </div>

@@ -21,7 +21,9 @@ SECTIONS = [
 
 def make(tmp_path, answerer):
     settings = Settings(database=tmp_path / "a.sqlite3", host="testserver")
-    app = create_app(settings, embedder=search.HashEmbedder(), answerer=answerer)
+    app = create_app(
+        settings, embedder=search.HashEmbedder(), answerer=answerer, warm=False
+    )
     with db.connect(settings.database) as connection:
         connection.execute(
             "INSERT INTO sources (id, title, url) VALUES ('S01', 'Guide', 'https://example.test')"
@@ -80,3 +82,13 @@ def test_render_escapes_html_and_drops_unknown_citations():
     html = str(answer.render("<script>x</script> fine [1] bad [7]", 2))
     assert "<script>" not in html and "&lt;script&gt;" in html
     assert 'data-cite="1"' in html and "7" not in html
+
+
+def test_section_vectors_are_stored_once_and_reused(tmp_path):
+    client = make(tmp_path, lambda m: "Use `docker compose up -d`. [1]")
+    client.get("/ask", params={"q": "docker compose background containers"})
+    with db.connect(tmp_path / "a.sqlite3") as connection:
+        stored = connection.execute(
+            "SELECT COUNT(*) FROM section_embeddings"
+        ).fetchone()
+    assert stored[0] == len(SECTIONS)  # embedded and kept in SQLite (sqlite-vec)

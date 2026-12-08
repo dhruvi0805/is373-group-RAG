@@ -2,7 +2,7 @@
 
 Ann's half of the hand-off: ``embed_sections`` turns each section into a vector
 and stores it; ``retrieve`` finds the sections closest in meaning to a question.
-Bridget's chat calls ``retrieve`` and sends those sections to Groq.
+The chat calls ``retrieve`` and sends those sections to Groq.
 
 The model is the one the app already uses for search (all-MiniLM-L6-v2, run on
 the server, no API call), so questions and sections are compared the same way.

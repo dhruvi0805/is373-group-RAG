@@ -1,4 +1,4 @@
-"""AI drafting: Bridget's version (#14). Dhruvi's own version is #6.
+"""AI drafting, first version (#14). Dhruvi owns drafting (#6).
 
 For each section with no entries yet, ask the model for cheat-sheet or glossary
 entries taken only from that section, and save them as drafts. Nothing drafted

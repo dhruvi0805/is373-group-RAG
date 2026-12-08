@@ -10,7 +10,7 @@ This repository is our one shared record for Plan, Build, Checked Release and Im
 
 ## Who does what
 
-Dhruvi wrote the Dec 7 plan that split the work three ways, set the minimum for the final and wrote the five evaluation questions below. Earlier, Ann's review ([#1](https://github.com/mcbridgeee/is373-group-course-reference/issues/1)) shaped how re-imports work (story 5, E7), and Dhruvi's review ([#2](https://github.com/mcbridgeee/is373-group-course-reference/issues/2)) made the search checks measurable (E1, E2, E5). Each area has one owner and a teammate who reviews it.
+Dhruvi wrote the plan that split the work three ways, set the minimum for the final and wrote the five evaluation questions below. Earlier, Ann's review ([#1](https://github.com/mcbridgeee/is373-group-course-reference/issues/1)) shaped how re-imports work (story 5, E7), and Dhruvi's review ([#2](https://github.com/mcbridgeee/is373-group-course-reference/issues/2)) made the search checks measurable (E1, E2, E5). Each area has one owner and a teammate who reviews it.
 
 | Area | Owner | Issues | Status |
 | --- | --- | --- | --- |

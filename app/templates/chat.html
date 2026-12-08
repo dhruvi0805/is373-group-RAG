@@ -5,7 +5,7 @@
 <main class="chat box" aria-label="Ask Cheetsheet">
   <div class="thread" data-thread aria-live="polite">
     <div class="hello" data-hello {% if turns %}hidden{% endif %}>
-      {{ robot("welcome-robot", "hero-robot", 104, 80) }}
+      {{ robot("welcome-robot", "hero-robot", 104, 80, idle=True) }}
       <h1>Your code cheat sheet.</h1>
       <p>Ask an IS373 question and explore answers, reviewed entries, and the course sources behind them.</p>
       <ul class="starters">

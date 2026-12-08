@@ -1,24 +1,18 @@
 {% extends "base.html" %}
-{% block title %}How it works · Cheetsheet{% endblock %}
+{% block title %}Can you trust an answer? · Cheetsheet{% endblock %}
 {% block main %}
 <div class="intro">
-  <h1>How an entry gets here</h1>
-  <p>Course information is spread across Canvas, course sites and many repos. This reference pulls commands and terms out of that material, and a person checks every one before students see it.</p>
+  <h1>Can you trust an answer?</h1>
+  <p>Cheetsheet only answers from the IS373 course guides on GitHub, and it shows you which part of them it used, so you never have to take its word for it.</p>
 </div>
-<ol class="steps">
-  <li><h2>Import course sources</h2><p>The app downloads five permitted course sources (S01 to S05: the survival guide, the Server Studio book, App Studio, the course site and the RAG guides, 11 files in all) and splits them into sections. Each section keeps its link and a fingerprint of its text, so a re-import skips anything unchanged and flags anything that changed.</p></li>
-  <li><h2>AI drafts entries</h2><p>For each section, a language model (Groq) writes command or glossary entries using only that section's text. Drafts are private.</p></li>
-  <li><h2>A teammate reviews</h2><p>A signed-in reviewer reads each draft next to the passage it came from, then approves it (with any edits) or rejects it. Wrong or unsupported drafts never get published.</p></li>
-  <li><h2>Students ask in their own words</h2><p>The chat finds the closest passages in the class material (vector search) and a language model answers using only those passages, citing each one. That answer is labeled as AI-written and not reviewed. Under it, the chat shows any approved entries that match, with who reviewed them. If no passage is close enough, there is no model call and the chat says so instead of guessing.</p></li>
-</ol>
 <div class="prose">
-  <h2>Who built each step</h2>
-  <ul>
-    <li><strong>Sources and embeddings:</strong> Ann. She brought in S02 to S05, let one source have several files, embedded every section, and checked that importing twice adds no duplicates (<a href="https://github.com/mcbridgeee/is373-group-course-reference/issues/5">#5</a>).</li>
-    <li><strong>Planning and student experience:</strong> Dhruvi wrote the team's task plan and the five evaluation questions, and is redesigning the chat (<a href="https://github.com/mcbridgeee/is373-group-course-reference/issues/29">#29</a>). She also owns AI drafting (<a href="https://github.com/mcbridgeee/is373-group-course-reference/issues/6">#6</a>).</li>
-    <li><strong>Backend and hosting:</strong> Bridget: retrieval, Groq answers, the review queue and the server.</li>
-  </ul>
-  <h2>What it won't do</h2>
-  <p>It doesn't answer questions the course material doesn't cover. Searching for something like AWS deployment shows "No matching entry in the course reference" instead of a guess.</p>
+  <h2>Where answers come from</h2>
+  <p>When you ask a question, Cheetsheet finds the passages in the course guides that are closest in meaning to what you typed. An AI model writes the answer from those passages only, and the numbers in it open the passage behind each point, with a link to the original on GitHub.</p>
+  <h2>What "Written by AI, not reviewed" means</h2>
+  <p>Because the model writes each answer on the spot, nobody has checked it yet. Read the cited passage whenever the answer matters, like before you run a command on your server.</p>
+  <h2>What "Reviewed by" means</h2>
+  <p>Some answers have cards underneath marked with a teammate's name. That teammate compared the card with the original guide before it went public, which makes those cards the most reliable thing on the page.</p>
+  <h2>When it says there's no match</h2>
+  <p>If nothing in the guides is close to your question, the AI never runs, so you'll see "No matching entry in the course reference" instead of a guess. Questions about other courses, or tools the class never covered, end up here.</p>
 </div>
 {% endblock %}

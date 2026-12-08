@@ -54,7 +54,7 @@ def test_status_must_be_known(tmp_path):
 
 def test_how_it_works_and_styles_load(tmp_path):
     client, _ = make_client(tmp_path)
-    assert "How an entry gets here" in client.get("/how-it-works").text
+    assert "Can you trust an answer?" in client.get("/how-it-works").text
     css = client.get("/static/site.css")
     assert css.status_code == 200 and "Source Serif" in css.text
     assert (

@@ -1,3 +1,4 @@
+{% from "_robot.html" import robot %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -10,7 +11,7 @@
 <body class="{% block body_class %}{% endblock %}" data-theme="dark">
 <header class="top">
   <button class="icon-button" type="button" data-menu aria-label="Open navigation" aria-controls="site-navigation" aria-expanded="false" hidden>☰</button>
-  <a class="name" href="/"><span class="code-logo" aria-hidden="true">&lt;/&gt;</span> CheetSheet</a>
+  <a class="name" href="/">{{ robot("header-robot", "brand-robot", 36, 28) }} CheetSheet</a>
   <span class="crumb visually-hidden" data-title>{% block crumb %}/ the IS373 cheat sheet, checked by students{% endblock %}</span>
   <div class="top-actions">
     <button class="icon-button" type="button" data-theme-toggle hidden></button>
@@ -20,7 +21,7 @@
 <div class="shell">
   <aside class="side box" id="site-navigation" aria-label="Site">
     <div class="box-h drawer-head">
-      <a class="name" href="/"><span class="code-logo" aria-hidden="true">&lt;/&gt;</span> CheetSheet</a>
+      <a class="name" href="/">{{ robot("drawer-robot", "brand-robot", 36, 28) }} CheetSheet</a>
       <button class="icon-button" type="button" data-menu-close aria-label="Close navigation" hidden>‹</button>
     </div>
     <div class="side-in">

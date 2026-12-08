@@ -118,8 +118,10 @@ class CodeGridBackground extends HTMLElement {
     const { x, y } = this.pointer;
     const firstCell = (coordinate) => Math.max(0, Math.ceil((coordinate - radius) / spacing - 0.5));
     const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
-    glow.addColorStop(0, `rgba(72, 54, 139, ${0.27 * opacity})`);
-    glow.addColorStop(1, "rgba(72, 54, 139, 0)");
+    const styles = getComputedStyle(this);
+    glow.addColorStop(0, styles.getPropertyValue("--code-grid-glow").trim() || "#48368b45");
+    glow.addColorStop(1, styles.getPropertyValue("--code-grid-glow-edge").trim() || "#48368b00");
+    ctx.globalAlpha = opacity;
     ctx.fillStyle = glow;
     ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
     ctx.textAlign = "center";

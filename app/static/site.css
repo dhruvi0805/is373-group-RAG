@@ -444,8 +444,14 @@ body:has([data-menu]:not([hidden])) .shell { grid-template-columns: minmax(0, 1f
   pointer-events: none;
   mask-image: linear-gradient(to bottom, #000, transparent);
   --code-grid-surface: #eef1fa;
+  --code-grid-glow: #fff;
+  --code-grid-glow-edge: #fff0;
 }
-[data-theme="dark"] .chat-hero > .hero-code-grid { --code-grid-surface: #070910; }
+[data-theme="dark"] .chat-hero > .hero-code-grid {
+  --code-grid-surface: #070910;
+  --code-grid-glow: #48368b45;
+  --code-grid-glow-edge: #48368b00;
+}
 .chat-hero > .hello, .composer-slot { position: relative; }
 .composer-slot { min-height: 116px; }
 .conversation {

@@ -1,5 +1,7 @@
 # IS373 Course Reference (group content system)
 
+live link: https://cheatsheet.bmctiernan.com/ 
+
 IS373-001, Fall 2026 · Deliverable 3: group content system + problem research.
 
 **Team:** Ann Carlos (apink634) · Bridget McTiernan (mcbridgeee) · Dhruvi Malusare (dhruvi0805)

@@ -4,6 +4,7 @@
 {% block shell %}
 <main class="chat box" aria-label="Ask Cheetsheet">
   <section class="chat-hero" aria-labelledby="chat-title">
+    <code-grid-background class="hero-code-grid" track-parent aria-hidden="true"></code-grid-background>
     <div class="hello">
       {{ robot("welcome-robot", "hero-robot", 104, 80, idle=True) }}
       <h1 id="chat-title">Your code cheat sheet.</h1>
@@ -49,4 +50,7 @@
   </section>
 </main>
 {% endblock %}
-{% block scripts %}<script src="/static/chat.js?v={{ v }}" defer></script>{% endblock %}
+{% block scripts %}
+<script type="module" src="/static/code-grid/code-grid.js?v={{ v }}"></script>
+<script src="/static/chat.js?v={{ v }}" defer></script>
+{% endblock %}

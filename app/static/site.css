@@ -424,19 +424,29 @@ body:has([data-menu]:not([hidden])) .shell { grid-template-columns: minmax(0, 1f
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 20px;
-  width: min(100%, 1180px);
+  width: 100%;
   height: auto;
   min-height: calc(100dvh - 64px);
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0;
 }
 .chat-hero {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
   min-height: calc(100dvh - 64px);
-  padding: 32px 0 80px;
+  padding: 32px 24px 80px;
 }
+.chat-hero > .hero-code-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000, transparent);
+  --code-grid-surface: #eef1fa;
+}
+[data-theme="dark"] .chat-hero > .hero-code-grid { --code-grid-surface: #070910; }
+.chat-hero > .hello, .composer-slot { position: relative; }
 .composer-slot { min-height: 116px; }
 .conversation {
   display: grid;
@@ -444,7 +454,9 @@ body:has([data-menu]:not([hidden])) .shell { grid-template-columns: minmax(0, 1f
   align-items: start;
   gap: 20px;
   min-height: calc(100dvh - 64px);
-  padding: 16px 0 120px;
+  width: min(100%, 1180px);
+  margin-inline: auto;
+  padding: 16px 24px 120px;
   scroll-margin-top: 64px;
 }
 .panel-open .conversation { grid-template-columns: minmax(0, 1fr) 270px; }
@@ -575,6 +587,6 @@ body:has([data-menu]:not([hidden])) .shell { grid-template-columns: minmax(0, 1f
   .panel { position: static; max-height: 420px; }
 }
 @media (max-width: 480px) {
-  .is-chat .shell { padding-inline: 16px; }
+  .chat-hero, .conversation { padding-inline: 16px; }
   .mode-l { display: none; }
 }

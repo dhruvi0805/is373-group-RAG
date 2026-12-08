@@ -12,6 +12,8 @@ and never makes duplicates.
 
 import sqlite_vec
 
+from app import db
+
 FLOOR = 0.30  # cosine similarity below this counts as no match (same as search)
 TOP = 4  # sections handed to the model per question
 MAX_TEXT = 2000  # characters per section sent to the model (it reads ~256 tokens)
@@ -50,6 +52,7 @@ def embed_sections(connection, embedder, batch=32):
         """).fetchall()
     if not rows:
         return {"embedded": 0, "unchanged": 0}
+    db.load_vectors(connection)
     probe = [float(v) for v in embedder([section_text(rows[0][1], rows[0][2])])[0]]
     _ensure_tables(connection, len(probe))
     done = dict(
@@ -87,6 +90,7 @@ def retrieve(connection, embedder, question, top=TOP, floor=FLOOR):
     ).fetchone()
     if not question.strip() or not exists:
         return []
+    db.load_vectors(connection)
     query = sqlite_vec.serialize_float32([float(v) for v in embedder([question])[0]])
     hits = connection.execute(
         "SELECT section_id, distance FROM section_vectors"

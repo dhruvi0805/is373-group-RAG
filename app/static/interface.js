@@ -6,8 +6,7 @@
 
   function applyTheme(theme) {
     document.body.dataset.theme = theme;
-    themeButton.textContent = theme === "dark" ? "☀" : "☾";
-    themeButton.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+    themeButton.setAttribute("aria-checked", String(theme === "dark"));
   }
 
   var savedTheme;

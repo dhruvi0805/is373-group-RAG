@@ -14,8 +14,11 @@
   <a class="name" href="/">{{ robot("header-robot", "brand-robot", 36, 28) }} CheetSheet</a>
   <span class="crumb visually-hidden" data-title>{% block crumb %}/ the IS373 cheat sheet, checked by students{% endblock %}</span>
   <div class="top-actions">
-    <button class="icon-button" type="button" data-theme-toggle hidden></button>
-    <a class="top-btn" href="/" data-new>New chat</a>
+    <button class="theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="true" data-theme-toggle hidden>
+      <span aria-hidden="true">☀</span>
+      <span aria-hidden="true">☾</span>
+    </button>
+    <a class="top-btn" href="/" data-new><span aria-hidden="true">+</span> New chat</a>
   </div>
 </header>
 <div class="shell">

@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS sections (
     anchor_url TEXT NOT NULL,     -- link straight to this section
     body TEXT NOT NULL,
     text_hash TEXT NOT NULL,      -- sha256 of body; unchanged hash = skip on re-import
-    UNIQUE (source_id, heading)
+    UNIQUE (source_id, anchor_url) -- a source can have several files (#5)
 );
 
 -- One row per cheat-sheet or glossary entry. Dhruvi's drafter adds drafts (#6);
@@ -56,9 +56,55 @@ def connect(path: Path) -> sqlite3.Connection:
     return connection
 
 
+def load_vectors(connection: sqlite3.Connection) -> None:
+    """Load sqlite-vec, which stores and searches section embeddings (#5).
+    Only the embed and retrieve steps call this, so the site's pages still work
+    on a Python whose SQLite can't load extensions."""
+    import sqlite_vec
+
+    connection.enable_load_extension(True)
+    sqlite_vec.load(connection)
+    connection.enable_load_extension(False)
+
+
 def initialize(path: Path) -> None:
     with connect(path) as connection:
         connection.executescript(SCHEMA)
+    _allow_repeated_headings(path)
+
+
+def _allow_repeated_headings(path: Path) -> None:
+    """Older databases made a heading unique per source. Two files of one source
+    can share a heading ("Summary"), so sections are now unique by their link.
+    Rebuild the table once, keeping every id so entries still point to it."""
+    with connect(path) as connection:
+        sql = connection.execute(
+            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'sections'"
+        ).fetchone()[0]
+    if "UNIQUE (source_id, heading)" not in sql:
+        return
+    connection = sqlite3.connect(path)
+    try:
+        connection.execute("PRAGMA foreign_keys = OFF")
+        connection.executescript("""
+            BEGIN;
+            CREATE TABLE sections_new (
+                id INTEGER PRIMARY KEY,
+                source_id TEXT NOT NULL REFERENCES sources(id),
+                heading TEXT NOT NULL,
+                anchor_url TEXT NOT NULL,
+                body TEXT NOT NULL,
+                text_hash TEXT NOT NULL,
+                UNIQUE (source_id, anchor_url)
+            );
+            INSERT INTO sections_new SELECT id, source_id, heading, anchor_url, body,
+                text_hash FROM sections;
+            DROP TABLE sections;
+            ALTER TABLE sections_new RENAME TO sections;
+            COMMIT;
+            """)
+    finally:
+        connection.close()
 
 
 def approved_entries(connection: sqlite3.Connection):

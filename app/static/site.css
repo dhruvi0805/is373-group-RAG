@@ -400,6 +400,15 @@ body:has(.navigation-drawer[open]) { overflow: hidden; }
 .side .drawer-head { display: flex; justify-content: space-between; min-height: 64px; }
 .side-in { flex-direction: column; align-items: stretch; }
 .side nav { flex-direction: column; }
+.side-browse {
+  margin: 12px 0 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.side-browse .side-h { padding: 8px 8px 4px; line-height: 1.6; }
+.side nav .side-browse a:hover { background: var(--strong); }
 .side .recent, .side .side-h, .side .side-foot, .side nav a span { display: revert; }
 .side nav a, .side-link { width: 100%; }
 .new { text-align: center; background: var(--strong); }

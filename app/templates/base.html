@@ -34,11 +34,13 @@
       <ul></ul>
     </div>
     <nav aria-label="Main">
-      <p class="side-h">Browse</p>
-      <a href="/browse#commands" {% if page == 'browse' %}aria-current="page"{% endif %}>Commands{% if counts %}<span>{{ counts.commands }}</span>{% endif %}</a>
-      <a href="/browse#glossary">Glossary{% if counts %}<span>{{ counts.terms }}</span>{% endif %}</a>
-      <a href="/search" {% if page == 'compare' %}aria-current="page"{% endif %}>Meaning vs. exact words</a>
-      <a href="/how-it-works" {% if page == 'how' %}aria-current="page"{% endif %}>How entries are checked</a>
+      <section class="side-browse" aria-labelledby="side-browse-title">
+        <h2 class="side-h" id="side-browse-title">Browse</h2>
+        <a href="/browse#commands" {% if page == 'browse' %}aria-current="page"{% endif %}>Commands{% if counts %}<span>{{ counts.commands }}</span>{% endif %}</a>
+        <a href="/browse#glossary">Glossary{% if counts %}<span>{{ counts.terms }}</span>{% endif %}</a>
+        <a href="/search" {% if page == 'compare' %}aria-current="page"{% endif %}>Meaning vs. exact words</a>
+        <a href="/how-it-works" {% if page == 'how' %}aria-current="page"{% endif %}>How entries are checked</a>
+      </section>
       <p class="side-h">Team</p>
       {% if reviewer %}
         <a href="/review" {% if page == 'review' %}aria-current="page"{% endif %}>Review queue</a>
